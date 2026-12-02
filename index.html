@@ -1,0 +1,1127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Force Face-Off</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700;800&family=Shantell+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Layout: a holiday table. Wrapped-present tiles on a pine backdrop with light snow; a tree lot scoreboard on the right where each team's tree grows with its score; questions open as paper greeting cards. One committed look for projection. */
+:root{
+  --pine:#163B2D; --pine-2:#1E4A39; --pine-3:#285A46; --snow:#F8F6F0; --snow-2:#C8D9CE; --shadow:rgba(5,20,14,.45);
+  --paper:#FFFDF8; --paper-2:#F3EDE2; --paper-3:#E7DECF; --ink:#2B2522; --ink-2:#6A5E55; --frost:#ECF3F5;
+  --c-id:#C8323C; --c-fr:#DFA021; --c-fbd:#3F9B5F; --c-net:#3E8FD6; --c-dd:#8B4FA5;
+  --gold:#F2C552; --berry:#B3202B;
+  --good:#1D8548; --good-bg:#E1F3E7; --bad:#C2303B; --bad-bg:#FBE3E2;
+  --display:"Shantell Sans","Comic Sans MS",Verdana,sans-serif;
+  --body:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",Verdana,sans-serif;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;color:var(--snow);font-family:var(--body);font-size:17px;line-height:1.4;-webkit-tap-highlight-color:transparent;
+  background:radial-gradient(120% 90% at 30% 0%,var(--pine-3) 0%,var(--pine) 60%) fixed,var(--pine);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;gap:clamp(8px,1.2vh,16px);padding-block:clamp(10px,1.6vh,20px)}
+
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.brand svg{width:clamp(38px,3.4vw,54px);height:auto;flex:none}
+.brand h1{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(26px,2.8vw,46px);line-height:1}
+.brand .ed{font-family:var(--display);font-weight:700;font-size:clamp(13px,1vw,16px);background:var(--berry);color:var(--snow);padding:3px 10px;border-radius:6px;transform:rotate(-3deg);display:inline-block;margin-left:4px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tbtn{background:rgba(255,255,255,.07);border:2px dashed rgba(248,246,240,.35);border-radius:12px;padding:10px 16px;font-weight:700;cursor:pointer;min-height:48px}
+.tbtn:hover{background:rgba(255,255,255,.14)}
+.tbtn:disabled{opacity:.4;cursor:default}
+
+.main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,24vw,380px);gap:clamp(12px,1.6vw,24px)}
+.boardwrap{min-height:0;min-width:0}
+.board{height:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:auto repeat(5,minmax(52px,1fr));gap:clamp(8px,1vw,16px)}
+
+/* category labels: paper strips taped to the board */
+.cathead{position:relative;background:var(--paper);color:var(--cat);border-radius:4px;padding:12px 6px 10px;display:grid;place-items:center;text-align:center;
+  font-family:var(--display);font-weight:800;font-size:clamp(12px,1.4vw,24px);line-height:1.05;min-height:clamp(56px,9vh,100px);text-wrap:balance;
+  box-shadow:0 4px 0 var(--shadow);transform:rotate(var(--r,0deg))}
+.cathead::before{content:"";position:absolute;top:-9px;left:50%;width:46%;height:18px;transform:translateX(-50%) rotate(-2deg);background:rgba(242,197,82,.75);border-radius:2px}
+
+/* presents */
+.tile{--rib:var(--gold);width:100%;height:100%;border:0;border-radius:10px;cursor:pointer;position:relative;display:grid;place-items:center;
+  background:radial-gradient(rgba(255,255,255,.17) 2px,transparent 2.6px) 0 0/20px 20px,var(--cat);
+  box-shadow:inset 0 -7px 0 rgba(0,0,0,.14),0 6px 0 var(--shadow);transition:transform .15s ease}
+.tile::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(90deg,transparent calc(50% - .45em),var(--rib) calc(50% - .45em),var(--rib) calc(50% + .45em),transparent calc(50% + .45em)),
+             linear-gradient(transparent calc(50% - .45em),var(--rib) calc(50% - .45em),var(--rib) calc(50% + .45em),transparent calc(50% + .45em));
+  font-size:clamp(10px,1.1vw,18px)}
+.tile .bow{position:absolute;top:-14%;left:50%;width:44%;max-width:70px;transform:translateX(-50%);pointer-events:none}
+.tile .tg{position:relative;background:var(--paper);color:var(--ink);font-family:var(--display);font-weight:800;font-size:clamp(17px,2.5vw,44px);line-height:1;
+  padding:.12em .42em .16em;border-radius:7px;transform:rotate(var(--r,0deg));box-shadow:0 3px 0 rgba(0,0,0,.22)}
+.tile:hover{transform:translateY(-3px) rotate(-1deg)}
+.tile:active{transform:translateY(3px)}
+.tile.done{cursor:default;background:transparent;border:3px dashed rgba(248,246,240,.22);box-shadow:none;transform:none;color:rgba(248,246,240,.32);font-family:var(--display);font-weight:800;font-size:clamp(14px,1.5vw,24px);display:flex;flex-direction:column;gap:6px}
+.tile.done::before{display:none}
+.tile.done .to{font-family:var(--body);font-weight:800;font-size:clamp(10px,1vw,15px);background:var(--tc);color:#fff;padding:3px 10px;border-radius:999px;max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transform:rotate(-3deg)}
+.tile.done .to.none{background:transparent;color:rgba(248,246,240,.5);border:2px solid rgba(248,246,240,.25);transform:none}
+
+/* tree lot scoreboard */
+.side{display:flex;flex-direction:column;gap:12px;min-height:0}
+.turn{position:relative;align-self:flex-start;background:var(--paper);color:var(--ink);border-radius:8px 18px 18px 8px;padding:10px 18px 10px 34px;box-shadow:0 4px 0 var(--shadow);transform:rotate(-1.5deg);max-width:100%}
+.turn::before{content:"";position:absolute;left:12px;top:50%;width:11px;height:11px;margin-top:-5.5px;border-radius:50%;background:var(--pine);box-shadow:inset 0 0 0 2px var(--paper-3)}
+.turn small{display:block;font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2)}
+.turn b{display:block;font-family:var(--display);font-weight:800;font-size:clamp(20px,1.8vw,30px);line-height:1.1;color:var(--tc);overflow-wrap:anywhere}
+.lot{flex:1;min-height:280px;display:grid;gap:6px;background:linear-gradient(transparent calc(100% - 92px),rgba(255,255,255,.04) 0);border-radius:20px;padding:8px 8px 0;position:relative}
+.plot{display:flex;flex-direction:column;min-width:0;border-radius:16px 16px 0 0;transition:background-color .3s}
+.plot.now .ptag{box-shadow:0 0 0 4px var(--gold)}
+.plot.now .ground{background:var(--gold)}
+.stage{flex:1;position:relative;display:flex;align-items:flex-end;justify-content:center;min-height:0}
+.treebox{position:relative;width:86%;max-width:120px;height:20%;transition:height .9s cubic-bezier(.3,1.3,.5,1)}
+.tree{position:absolute;inset:0 0 9% 0;background:linear-gradient(90deg,#2F8A55,#256F45 55%,#1E5C39);
+  clip-path:polygon(50% 0,70% 27%,61% 27%,82% 58%,70% 58%,96% 100%,4% 100%,30% 58%,18% 58%,39% 27%,30% 27%)}
+.trunk{position:absolute;bottom:0;left:50%;width:16%;height:10%;transform:translateX(-50%);background:#7A4E2E;border-radius:0 0 3px 3px}
+.orn{position:absolute;width:clamp(9px,.9vw,14px);height:clamp(9px,.9vw,14px);border-radius:50%;transform:translate(-50%,-50%);
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.85) 0 18%,transparent 22%),var(--oc);box-shadow:0 1px 0 rgba(0,0,0,.3);animation:pop .4s ease}
+@keyframes pop{0%{transform:translate(-50%,-50%) scale(0)}70%{transform:translate(-50%,-50%) scale(1.3)}100%{transform:translate(-50%,-50%) scale(1)}}
+.star{position:absolute;left:50%;top:0;width:clamp(26px,2.4vw,38px);transform:translate(-50%,-62%);filter:drop-shadow(0 0 8px rgba(242,197,82,.9));animation:glow 1.6s ease-in-out infinite alternate}
+@keyframes glow{to{filter:drop-shadow(0 0 2px rgba(242,197,82,.4))}}
+.lit .tree{animation:twinkle 1.2s ease-in-out infinite alternate}
+@keyframes twinkle{to{filter:brightness(1.18) saturate(1.1)}}
+.float{position:absolute;left:50%;bottom:40%;transform:translateX(-50%);font-family:var(--display);font-weight:800;font-size:clamp(20px,1.8vw,30px);white-space:nowrap;
+  pointer-events:none;text-shadow:0 2px 0 rgba(0,0,0,.4);animation:rise 1.8s ease-out forwards;z-index:3}
+.float.up{color:var(--gold)} .float.dn{color:#FF8D95}
+@keyframes rise{0%{opacity:0;transform:translate(-50%,10px)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-90px)}}
+.ground{height:12px;background:var(--snow);border-radius:999px 999px 0 0;margin:0 -4px;opacity:.92}
+.ptag{background:var(--paper);color:var(--ink);text-align:center;padding:6px 4px 6px;border-radius:0 0 12px 12px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.ptag .pn{font-weight:800;font-size:clamp(12px,1vw,15px);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tc)}
+.ptag .ps{font-family:var(--display);font-weight:800;font-size:clamp(22px,2vw,34px);line-height:1;font-variant-numeric:tabular-nums}
+.bulbs{display:flex;gap:4px;align-items:center;height:18px}
+.bulb{width:9px;height:13px;border-radius:50% 50% 45% 45%;background:var(--paper-3);position:relative}
+.bulb::before{content:"";position:absolute;top:-3px;left:2px;width:5px;height:4px;background:#8C8378;border-radius:1px}
+.bulb.on{background:var(--bc);box-shadow:0 0 8px var(--bc)}
+.bulbs svg{width:16px;height:16px}
+.bulbs .gift-dim{opacity:.35}
+.adj{display:flex;gap:4px}
+.adj button{background:var(--paper-2);border:1px solid var(--paper-3);color:var(--ink-2);border-radius:7px;font-size:12px;font-weight:800;padding:2px 8px;min-height:28px;cursor:pointer}
+.tally{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:15px;color:var(--snow-2)}
+
+/* overlay + paper cards */
+.overlay{position:fixed;inset:0;z-index:20;background:rgba(6,22,15,.72);display:flex;overflow:auto;
+  padding:calc(12px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+.card{background:var(--paper);color:var(--ink);width:min(1240px,100%);margin:auto;border-radius:18px;overflow:hidden;box-shadow:0 14px 0 rgba(0,0,0,.28);display:flex;flex-direction:column;position:relative}
+.card::after{content:"";position:absolute;inset:8px;border:2px dashed var(--paper-3);border-radius:12px;pointer-events:none}
+.card.narrow{width:min(780px,100%)}
+.pad{padding:clamp(22px,2.6vw,36px)}
+
+.qhead{position:relative;z-index:1;background:radial-gradient(rgba(255,255,255,.15) 2px,transparent 2.6px) 0 0/20px 20px,var(--cat);color:#fff;display:flex;align-items:center;gap:12px 20px;padding:14px clamp(18px,2vw,28px);flex-wrap:wrap}
+.qcat{display:flex;align-items:baseline;gap:14px;flex:1;min-width:0;font-family:var(--display);font-weight:800;font-size:clamp(19px,1.8vw,28px)}
+.qval{background:var(--paper);color:var(--ink);padding:0 .4em;border-radius:7px;transform:rotate(-3deg);display:inline-block}
+.qteam{display:inline-flex;align-items:center;gap:8px;background:var(--paper);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:800;font-size:clamp(15px,1.3vw,20px)}
+.qteam i{width:16px;height:16px;border-radius:50%;flex:none}
+.qstreak{font-weight:800;font-size:15px;background:rgba(0,0,0,.25);padding:6px 12px;border-radius:999px}
+.qtimer{width:58px;height:58px;flex:none;position:relative}
+.qtimer svg{width:100%;height:100%;transform:rotate(-90deg)}
+.qtimer .tn{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:20px}
+.qtimer.low .tn{color:var(--gold)}
+
+.qbody{position:relative;z-index:1;padding:clamp(18px,2vw,30px);display:grid;gap:clamp(16px,2vw,28px)}
+.qbody.two{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}
+.qmain{min-width:0;display:flex;flex-direction:column;gap:14px}
+.qans{min-width:0}
+.prompt{margin:0;font-size:clamp(21px,2.1vw,34px);font-weight:700;line-height:1.3;text-wrap:pretty}
+.badge{margin:0;display:inline-flex;align-self:flex-start;gap:8px;background:var(--paper-2);border-radius:999px;padding:6px 14px;font-weight:800;font-size:clamp(15px,1.3vw,20px)}
+.formula{margin:0;align-self:flex-start;background:var(--paper-2);border-radius:8px;padding:6px 14px;font-weight:700;color:var(--ink-2);font-size:clamp(15px,1.3vw,20px)}
+.fig{background:var(--frost);border-radius:14px;padding:10px;display:flex;justify-content:center;align-items:center;border:2px solid #DCE7EB}
+.fig svg{width:100%;height:auto;max-height:min(46vh,440px)}
+
+.opts{display:flex;flex-direction:column;gap:12px}
+.opts.grid2,.opts.pics{display:grid;grid-template-columns:1fr 1fr}
+.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--paper-2);border:3px solid transparent;border-radius:14px;
+  padding:14px 16px;min-height:72px;cursor:pointer;font-size:clamp(18px,1.6vw,26px);font-weight:700;line-height:1.25;box-shadow:0 4px 0 var(--paper-3)}
+.opt:hover:not(:disabled){border-color:var(--ink-2)}
+.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--paper-3)}
+.opt:disabled{cursor:default}
+.opt .key{flex:none;width:40px;height:40px;border-radius:50%;background:var(--paper);border:2px solid var(--paper-3);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:19px}
+.opt.pic{flex-direction:column;align-items:stretch;padding:10px;position:relative}
+.opt.pic .key{position:absolute;top:10px;left:10px}
+.opt.pic svg{width:100%;height:clamp(120px,20vh,210px)}
+.opt.correct{border-color:var(--good);background:var(--good-bg)}
+.opt.correct .key{background:var(--good);border-color:var(--good);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.opt.wrong .key{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt.wrong .otext{text-decoration:line-through;text-decoration-thickness:2px}
+
+.numpad{display:flex;flex-direction:column;gap:12px}
+.readout{display:flex;align-items:baseline;justify-content:flex-end;gap:10px;background:var(--frost);border:3px solid #D3E0E5;border-radius:14px;padding:10px 18px;min-height:76px}
+.readout .rd{font-family:var(--display);font-weight:800;font-size:clamp(32px,3.2vw,50px);font-variant-numeric:tabular-nums;line-height:1}
+.readout .rd.empty{color:#B5C4CA}
+.readout .unit{font-weight:800;font-size:24px;color:var(--ink-2)}
+.readout .rdir{font-weight:800;font-size:24px;color:var(--c-net);margin-right:auto}
+.dirs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.dchip{background:var(--paper-2);border:3px solid transparent;border-radius:12px;padding:8px 6px;min-height:56px;cursor:pointer;font-weight:800;font-size:clamp(15px,1.3vw,19px);box-shadow:0 3px 0 var(--paper-3)}
+.dchip .ar{display:block;font-size:1.5em;line-height:1}
+.dchip.wide{grid-column:1 / -1}
+.dchip[aria-pressed="true"]{background:var(--c-net);color:#fff;border-color:var(--c-net)}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.keyb{background:var(--paper-2);border:0;border-radius:12px;min-height:clamp(50px,7vh,74px);font-family:var(--display);font-weight:800;font-size:clamp(22px,2.2vw,32px);cursor:pointer;box-shadow:0 4px 0 var(--paper-3)}
+.keyb:active{transform:translateY(3px);box-shadow:0 1px 0 var(--paper-3)}
+.hint{margin:0;font-size:15px;color:var(--ink-2)}
+
+.pal{display:flex;flex-direction:column;gap:8px}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--paper-2);border-radius:12px;padding:6px 6px 6px 14px}
+.fname{font-weight:700;font-size:clamp(15px,1.3vw,20px);line-height:1.15}
+.fname b{display:inline-block;min-width:2.3em;font-size:1.1em}
+.dpad{display:grid;grid-template-columns:repeat(4,clamp(46px,4vw,60px));gap:6px}
+.dbtn{height:clamp(46px,6vh,58px);border-radius:10px;border:2px solid var(--paper-3);background:var(--paper);cursor:pointer;font-size:clamp(20px,1.8vw,28px);font-weight:800;line-height:1;color:var(--ink)}
+.dbtn[aria-pressed="true"]{background:var(--c-fbd);border-color:var(--c-fbd);color:#fff}
+.dbtn:disabled{cursor:default}
+.fbtns{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:12px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--ink);color:var(--paper);border:0;border-radius:14px;
+  padding:14px 24px;min-height:64px;font-weight:800;font-size:clamp(18px,1.5vw,22px);cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.25);position:relative;z-index:1}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.go{background:var(--good);color:#fff}
+.btn.red{background:var(--berry);color:#fff}
+.btn.alt{background:var(--paper-2);color:var(--ink);box-shadow:0 5px 0 var(--paper-3)}
+.btn.team{background:var(--tc);color:#fff}
+
+.qfoot{position:relative;z-index:1;border-top:3px dashed var(--paper-3);padding:clamp(16px,1.8vw,26px) clamp(18px,2vw,30px);display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between}
+.qfoot.good{background:var(--good-bg)}
+.qfoot.bad{background:var(--bad-bg)}
+.fbtext{flex:1 1 420px;min-width:0}
+.fbtext h3{margin:0 0 6px;font-family:var(--display);font-weight:800;font-size:clamp(22px,2.2vw,34px);line-height:1.1}
+.qfoot.good h3{color:var(--good)} .qfoot.bad h3{color:var(--bad)}
+.fbtext p{margin:0 0 4px;font-size:clamp(16px,1.4vw,21px);max-width:75ch}
+.fbtext .bonus{display:inline-block;background:var(--gold);color:var(--ink);font-weight:800;border-radius:8px;padding:2px 10px;margin:2px 0 6px;transform:rotate(-1deg)}
+.fbact{display:flex;flex-wrap:wrap;gap:10px}
+
+/* FBD svg on paper */
+.fa line{stroke:var(--ink)} .fa polygon{fill:var(--ink)}
+.fa.ok line{stroke:var(--good)} .fa.ok polygon{fill:var(--good)} .fa.ok .fl{fill:var(--good)}
+.fa.miss line{stroke:#B26B00;stroke-dasharray:9 7} .fa.miss polygon{fill:#B26B00} .fa.miss .fl{fill:#B26B00}
+.fl{fill:var(--ink);font-family:var(--body);font-weight:800;paint-order:stroke;stroke:var(--frost);stroke-width:6px;stroke-linejoin:round}
+.opt .fl{stroke:var(--paper-2)} .opt.correct .fl{stroke:var(--good-bg)} .opt.wrong .fl{stroke:var(--bad-bg)}
+.fbox{fill:#F6D9A8;stroke:#8A5A2B;stroke-width:3}
+.fobj{fill:#6B4220;font-family:var(--body);font-weight:800}
+.sc{stroke:#7E8C91}
+.legendfbd{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px;color:var(--ink-2);margin:0}
+.legendfbd b{color:var(--good)} .legendfbd em{color:#B26B00;font-style:normal;font-weight:800}
+
+/* setup, rules, results, presents */
+.setup h2{font-family:var(--display);font-weight:800;font-size:clamp(36px,4.6vw,62px);line-height:1;margin:0;color:var(--berry)}
+.setup .lede{font-size:clamp(17px,1.4vw,21px);color:var(--ink-2);margin:10px 0 16px;max-width:60ch}
+.lbl{font-weight:800;font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2);margin:16px 0 8px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;position:relative;z-index:1}
+.seg button{background:var(--paper-2);border:3px solid transparent;border-radius:12px;padding:10px 18px;min-height:54px;cursor:pointer;font-weight:800;font-size:18px;color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--pine);color:var(--snow);border-color:var(--pine)}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:relative;z-index:1}
+.names label{display:flex;align-items:center;gap:10px;background:var(--paper-2);border-radius:12px;padding:6px 12px;border:2px solid var(--paper-3)}
+.names i{width:18px;height:18px;border-radius:50%;flex:none}
+.names input{flex:1;min-width:0;background:transparent;border:0;color:var(--ink);font:inherit;font-weight:700;font-size:18px;padding:8px 2px;color-scheme:light}
+.setgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px}
+.setgrid .seg button{font-size:16px;padding:8px 14px;min-height:48px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.row .btn{flex:1 1 180px}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.cats div{border-radius:12px;padding:12px 14px;background:var(--cat);color:#fff;font-size:16px;line-height:1.3}
+.cats b{display:block;font-family:var(--display);font-weight:800;font-size:19px;margin-bottom:2px}
+.steps{margin:8px 0 0;padding-left:1.4em;font-size:18px;display:flex;flex-direction:column;gap:6px;max-width:68ch}
+.center{text-align:center}
+.center p{font-size:clamp(18px,1.7vw,24px);margin:12px auto 20px;max-width:42ch;color:var(--ink-2)}
+.center p b{color:var(--ink)}
+.center .big{font-family:var(--display);font-weight:800;font-size:clamp(40px,5vw,72px);line-height:.95;color:var(--berry);margin:0;max-width:none}
+.giftsvg{width:clamp(150px,18vw,230px);height:auto;display:block;margin:6px auto 0}
+.giftsvg.shake{animation:shake 1.2s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes shake{0%,60%,100%{transform:rotate(0)}65%{transform:rotate(-7deg)}72%{transform:rotate(6deg)}79%{transform:rotate(-4deg)}86%{transform:rotate(3deg)}}
+.prize{display:inline-block;font-family:var(--display);font-weight:800;font-size:clamp(30px,3.6vw,52px);color:var(--good);margin:6px 0 0;animation:pop2 .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop2{from{transform:scale(.3)}to{transform:scale(1)}}
+.center .row{justify-content:center}
+.center .row .btn{flex:0 1 260px}
+.podium{list-style:none;margin:16px 0;padding:0;display:flex;flex-direction:column;gap:10px;position:relative;z-index:1}
+.podium li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--paper-2);border-radius:14px;padding:12px 16px;border-left:10px solid var(--tc)}
+.podium .pl{font-family:var(--display);font-weight:800;font-size:24px;color:var(--ink-2)}
+.podium .pn{font-weight:800;font-size:clamp(18px,1.6vw,24px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.podium .ps{font-family:var(--display);font-weight:800;font-size:clamp(24px,2.4vw,36px);font-variant-numeric:tabular-nums}
+.podium li.win{background:#FCEFC9}
+.tablewrap{overflow-x:auto;position:relative;z-index:1}
+table.stats{width:100%;border-collapse:collapse;font-size:17px}
+table.stats th,table.stats td{padding:10px 8px;border-bottom:2px solid var(--paper-3);text-align:left}
+table.stats td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.stats .sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:middle}
+.flag{font-size:13px;font-weight:800;color:var(--berry);margin-left:8px;text-transform:uppercase;letter-spacing:.06em}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+
+@media (max-width:900px){
+  html,body{height:auto}
+  .app{height:auto}
+  .main{grid-template-columns:1fr}
+  .board{height:auto;grid-template-rows:auto repeat(5,66px)}
+  .lot{min-height:300px}
+  .qbody.two{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .opts.grid2,.opts.pics,.names,.setgrid,.cats{grid-template-columns:1fr}
+  .board{grid-template-rows:auto repeat(5,54px);gap:6px}
+  .cathead{font-size:10px;padding:8px 2px}
+  .tile .tg{font-size:15px}
+  .dpad{grid-template-columns:repeat(4,44px)}
+  .frow{grid-template-columns:1fr}
+  .tbtn{padding:8px 10px;font-size:14px;min-height:42px}
+}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 8c6 6 14 6 20 2-2 8 2 15 8 18-7 3-10 10-8 18-6-4-14-4-20 2-6-6-14-6-20-2 2-8-1-15-8-18 6-3 10-10 8-18 6 4 14 4 20-2z" fill="#3F9B5F" transform="rotate(8 30 30)"/><circle cx="25" cy="31" r="7" fill="#C8323C"/><circle cx="35" cy="34" r="6" fill="#C8323C"/><circle cx="31" cy="24" r="5" fill="#B3202B"/><circle cx="23" cy="29" r="2" fill="#fff" opacity=".7"/></svg>
+      <h1>Force Face-Off <span class="ed">Holiday edition</span></h1>
+    </div>
+    <div class="tools">
+      <button class="tbtn" id="rulesBtn">How to play</button>
+      <button class="tbtn" id="soundBtn" aria-pressed="true">Sound on</button>
+      <button class="tbtn" id="endBtn">End game</button>
+      <button class="tbtn" id="newBtn">New game</button>
+    </div>
+  </header>
+  <main class="main">
+    <section class="boardwrap"><div class="board" id="board"></div></section>
+    <aside class="side">
+      <div class="turn" id="turn" aria-live="polite"></div>
+      <div class="lot" id="lot" aria-label="Scoreboard"></div>
+      <div class="tally" id="tally"></div>
+    </aside>
+  </main>
+</div>
+<div class="overlay" id="ov" hidden><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
+<canvas id="fx"></canvas>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const ri=(a,b,st=1)=>a+st*Math.floor(Math.random()*(Math.floor((b-a)/st)+1));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const fmt=n=>String(Math.round(n*100)/100);
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const VALUES=[100,200,300,400,500];
+const STEAL_MISS=50, STREAK_BONUS=50;
+const CATS=[
+  {id:'id', name:'Name That Force', color:'var(--c-id)', hex:'#C8323C', rib:'var(--gold)', desc:'Gravity, normal, applied, tension, static or kinetic friction?'},
+  {id:'fr', name:'Friction Lab', color:'var(--c-fr)', hex:'#DFA021', rib:'#B3202B', desc:'Static vs. kinetic friction, when things start to slide, and what friction does to the net force.'},
+  {id:'fbd',name:'Build the FBD', color:'var(--c-fbd)', hex:'#3F9B5F', rib:'#F8F6F0', desc:'Tap arrows to draw every force acting on the object.'},
+  {id:'net',name:'Net Force', color:'var(--c-net)', hex:'#3E8FD6', rib:'#F8F6F0', desc:'Add and subtract forces. Type the size and pick the direction.'},
+  {id:'dd', name:'Diagram Detective', color:'var(--c-dd)', hex:'#8B4FA5', rib:'var(--gold)', desc:'Read a free body diagram and predict what happens.'}
+];
+const TEAM_COLORS=['#E0414F','#E3A51C','#3E9BE0','#A465CC'];
+const TEAM_DEFAULT=['Team Dasher','Team Comet','Team Blitzen','Team Vixen'];
+const OBJ=['present','toy chest','sack of toys','sled','gift box'];
+const ROT=[-2,1.5,-1,2,-1.5,1,0,-2.5,2.5,-.5];
+
+/* ---------- forces + diagrams ---------- */
+const FK={g:{sub:'g',name:'Gravity'},N:{sub:'N',name:'Normal force'},a:{sub:'a',name:'Applied force'},T:{sub:'T',name:'Tension'},s:{sub:'s',name:'Static friction'},k:{sub:'k',name:'Kinetic friction'}};
+const FORDER=['g','N','a','T','s','k'];
+const DIRV={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+const ARROW={up:'↑',down:'↓',left:'←',right:'→'};
+const OPP={up:'down',down:'up',left:'right',right:'left'};
+const F=(k,d,m=null,lab=null,cls='')=>({k,d,m,lab,cls});
+
+function fbdSVG(forces,o={}){
+  const mini=!!o.mini, H=mini?26:38, fs=mini?22:20;
+  const maxL=mini?62:112, minL=mini?40:52, gap=mini?28:34;
+  const ms=forces.filter(f=>typeof f.m==='number'&&f.m>0).map(f=>f.m);
+  const maxM=ms.length?Math.max(...ms):0;
+  let x0=-H-6,x1=H+6,y0=-H-6,y1=H+6;
+  const ext=(x,y)=>{if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;};
+  const groups={};forces.forEach(f=>(groups[f.d]=groups[f.d]||[]).push(f));
+  let arrows='';
+  for(const d in groups){
+    const arr=groups[d], v=DIRV[d], p=[-v[1],v[0]];
+    arr.forEach((f,i)=>{
+      const off=(i-(arr.length-1)/2)*gap;
+      const L=(maxM&&typeof f.m==='number'&&f.m>0)?Math.max(minL,maxL*f.m/maxM):(mini?maxL:maxL*.85);
+      const sx=v[0]*H+p[0]*off, sy=v[1]*H+p[1]*off;
+      const ex=sx+v[0]*L, ey=sy+v[1]*L;
+      const hl=mini?13:16, hw=mini?9:11;
+      const bx=ex-v[0]*hl, by=ey-v[1]*hl;
+      const mag=f.lab!=null?f.lab:((typeof f.m==='number'&&!mini)?fmt(f.m)+' N':'');
+      const w=(2+(mag?mag.length+1:0))*fs*0.56;
+      const vertMulti=(d==='up'||d==='down')&&arr.length>1;
+      let tx,ty,anc;
+      if(d==='right'){tx=ex+8;ty=ey+fs*.35;anc='start';ext(tx+w,ty-fs);ext(tx+w,ty+8);}
+      else if(d==='left'){tx=ex-8;ty=ey+fs*.35;anc='end';ext(tx-w,ty-fs);ext(tx-w,ty+8);}
+      else if(vertMulti){const side=off<0?-1:1;tx=ex+side*12;ty=d==='up'?ey+fs*.8:ey-fs*.1;anc=side<0?'end':'start';ext(tx+side*w,ty-fs);ext(tx+side*w,ty+8);}
+      else if(d==='up'){tx=ex;ty=ey-10;anc='middle';ext(tx-w/2,ty-fs);ext(tx+w/2,ty);}
+      else{tx=ex;ty=ey+fs+6;anc='middle';ext(tx-w/2,ty-fs);ext(tx+w/2,ty+6);}
+      ext(ex+p[0]*hw,ey+p[1]*hw);ext(ex-p[0]*hw,ey-p[1]*hw);
+      const sub=fs*.3;
+      arrows+=`<g class="fa${f.cls?' '+f.cls:''}"><line x1="${sx}" y1="${sy}" x2="${bx}" y2="${by}" stroke-width="${mini?5:6}" stroke-linecap="round"/><polygon points="${ex},${ey} ${bx+p[0]*hw},${by+p[1]*hw} ${bx-p[0]*hw},${by-p[1]*hw}"/>`+
+        `<text class="fl" x="${tx}" y="${ty}" text-anchor="${anc}" font-size="${fs}">F<tspan dy="${sub}" font-size="${fs*.72}">${FK[f.k].sub}</tspan>${mag?`<tspan dy="${-sub}" dx="${fs*.3}" font-size="${fs}">${esc(mag)}</tspan>`:''}</text></g>`;
+    });
+  }
+  let scene='';
+  const sc=mini?null:o.scene;
+  if(sc==='floor'){const fy=H;scene+=`<line class="sc" x1="-160" y1="${fy}" x2="160" y2="${fy}" stroke-width="3"/>`;for(let x=-150;x<=160;x+=18)scene+=`<line class="sc" x1="${x}" y1="${fy+3}" x2="${x-11}" y2="${fy+14}" stroke-width="2"/>`;ext(-160,fy+14);ext(160,fy);}
+  if(sc==='ceiling'){const cy=-(H+maxL+46);scene+=`<line class="sc" x1="0" y1="${-H}" x2="0" y2="${cy}" stroke-width="3" stroke-dasharray="4 7"/><line class="sc" x1="-120" y1="${cy}" x2="120" y2="${cy}" stroke-width="3"/>`;for(let x=-110;x<=120;x+=18)scene+=`<line class="sc" x1="${x}" y1="${cy-3}" x2="${x-11}" y2="${cy-14}" stroke-width="2"/>`;ext(-120,cy-14);ext(120,cy);}
+  if(sc==='wallR'){const wx=H;scene+=`<line class="sc" x1="${wx}" y1="-150" x2="${wx}" y2="150" stroke-width="3"/>`;for(let y=-140;y<=150;y+=18)scene+=`<line class="sc" x1="${wx+3}" y1="${y}" x2="${wx+14}" y2="${y-11}" stroke-width="2"/>`;ext(wx+14,-150);ext(wx,150);}
+  if(sc==='wallL'){const wx=-H;scene+=`<line class="sc" x1="${wx}" y1="-150" x2="${wx}" y2="150" stroke-width="3"/>`;for(let y=-140;y<=150;y+=18)scene+=`<line class="sc" x1="${wx-3}" y1="${y}" x2="${wx-14}" y2="${y-11}" stroke-width="2"/>`;ext(wx-14,-150);ext(wx,150);}
+  const box=`<rect class="fbox" x="${-H}" y="${-H}" width="${2*H}" height="${2*H}" rx="${mini?5:8}"/>`+((o.obj&&!mini)?`<text class="fobj" x="0" y="5" text-anchor="middle" font-size="14">${esc(o.obj)}</text>`:'');
+  let vb;
+  if(o.fixed){vb='-215 -225 430 425';}
+  else{const pd=14;vb=`${x0-pd} ${y0-pd} ${x1-x0+2*pd} ${y1-y0+2*pd}`;}
+  return `<svg viewBox="${vb}" role="img" aria-label="Free body diagram">${scene}${box}${arrows}</svg>`;
+}
+const fkey=a=>a.map(x=>x.k+':'+x.d).sort().join('|');
+
+/* ---------- FBD scenarios (v = difficulty tier 1-5) ---------- */
+const SCN=[
+ {v:1,obj:'Present',scene:'floor',text:'A present rests on a table.',f:[F('g','down'),F('N','up')],why:'Gravity pulls the present down and the table pushes up with a normal force. Nothing pushes it sideways, so there’s no friction.'},
+ {v:1,obj:'Ornament',scene:'ceiling',text:'An ornament hangs from a branch by a string.',f:[F('g','down'),F('T','up')],why:'Gravity pulls down and the string pulls up with tension. Nothing is under the ornament, so there’s no normal force.'},
+ {v:1,obj:'Stocking',scene:'ceiling',text:'A stocking hangs still from a hook by a loop of string.',f:[F('g','down'),F('T','up')],why:'Gravity pulls the stocking down and the string pulls it up with tension. Those are the only two forces.'},
+ {v:1,obj:'Snowman',scene:'floor',text:'A snowman stands on flat ground.',f:[F('g','down'),F('N','up')],why:'Gravity pulls down and the ground pushes up with a normal force. Nothing pushes sideways, so there’s no friction.'},
+ {v:1,obj:'House',scene:'floor',text:'A gingerbread house sits on a kitchen counter.',f:[F('g','down'),F('N','up')],why:'Gravity down, normal force from the counter up. That’s all.'},
+ {v:2,obj:'Sack',scene:'ceiling',text:'A rope pulls a sack of toys up a chimney at a constant speed.',f:[F('g','down'),F('T','up')],why:'Gravity pulls down and the rope pulls up with tension. Constant speed means those two are balanced.'},
+ {v:2,obj:'Sack',scene:'ceiling',text:'A rope lowers a sack of toys DOWN a chimney at a constant speed.',f:[F('g','down'),F('T','up')],why:'Even while it moves down, the rope still pulls UP. Ropes can only pull. Constant speed means tension and gravity are balanced.'},
+ {v:2,obj:'Sleigh',scene:'floor',text:'A sleigh is parked on flat, snowy ground.',f:[F('g','down'),F('N','up')],why:'Gravity down, normal force up. Nothing pushes a parked sleigh sideways on flat ground, so no friction is needed.'},
+ {v:2,obj:'Present',scene:'floor',motion:'right',text:'An elf pushes a present to the right and it slides across the floor.',f:[F('g','down'),F('N','up'),F('a','right'),F('k','left')],why:'Gravity down, normal up, the elf’s push to the right, and kinetic friction to the left because the present is sliding.'},
+ {v:2,obj:'Sled',scene:'floor',motion:'left',text:'An elf pushes a sled to the left and it slides across the snow.',f:[F('g','down'),F('N','up'),F('a','left'),F('k','right')],why:'Gravity down, normal up, the push to the left, and kinetic friction to the right, against the sliding.'},
+ {v:2,obj:'Present',scene:'ceiling',text:'An elf holds a present still in the air by its ribbon.',f:[F('g','down'),F('T','up')],why:'The ribbon pulls up with tension and gravity pulls down. Nothing is under the present, so there’s no normal force.'},
+ {v:3,obj:'Chest',scene:'floor',text:'You push a heavy toy chest to the right, but it doesn’t move.',f:[F('g','down'),F('N','up'),F('a','right'),F('s','left')],why:'Gravity down, normal up, your push to the right, and static friction to the left. It’s static because the chest isn’t sliding.'},
+ {v:3,obj:'Present',scene:'floor',text:'You push a big present to the left, but it doesn’t budge.',f:[F('g','down'),F('N','up'),F('a','left'),F('s','right')],why:'Gravity down, normal up, your push to the left, and static friction to the right, holding it in place.'},
+ {v:3,obj:'Sled',scene:'floor',motion:'right',text:'A reindeer pulls a sled to the right with a rope, and the sled slides across the snow. The snow has some friction.',f:[F('g','down'),F('N','up'),F('T','right'),F('k','left')],why:'Gravity down, normal up, tension from the rope to the right, and kinetic friction to the left because the sled is sliding.'},
+ {v:3,obj:'Sleigh',scene:'floor',motion:'right',text:'Reindeer pull a sleigh to the right with ropes at a constant speed across the snow.',f:[F('g','down'),F('N','up'),F('T','right'),F('k','left')],why:'Gravity down, normal up, tension to the right, and kinetic friction to the left. Constant speed means tension and friction are equal.'},
+ {v:3,obj:'Present',scene:'floor',text:'A present sits on the floor while you press straight down on its lid.',f:[F('g','down'),F('a','down'),F('N','up')],why:'Gravity and your push both point down. The floor pushes up hard enough to balance both, so the normal force is bigger than usual.'},
+ {v:3,obj:'Chest',scene:'floor',motion:'left',text:'A rope pulls a toy chest to the left and it slides across the floor.',f:[F('g','down'),F('N','up'),F('T','left'),F('k','right')],why:'Gravity down, normal up, tension to the left, and kinetic friction to the right, against the sliding.'},
+ {v:3,obj:'Sack',scene:'floor',text:'You pull straight up on a heavy sack with a rope, but it’s too heavy to lift. It stays on the floor.',f:[F('g','down'),F('T','up'),F('N','up')],why:'Gravity pulls down. The rope pulls up (tension) and the floor still pushes up (normal). Together, tension and normal force balance gravity.'},
+ {v:3,obj:'Puck',scene:'floor',motion:'right',text:'A hockey puck slides to the right across rough concrete.',f:[F('g','down'),F('N','up'),F('k','left')],why:'Gravity down, normal up, and kinetic friction to the left. Nothing is pushing the puck forward once it’s sliding.'},
+ {v:4,obj:'Present',scene:'floor',motion:'right',text:'You shove a present to the right and let go. It keeps sliding right and slows down.',f:[F('g','down'),F('N','up'),F('k','left')],why:'Once you let go there is no applied force. Only gravity, the normal force, and kinetic friction (left, against the motion) act. Friction is why it slows down.'},
+ {v:4,obj:'Snowball',scene:'none',text:'A snowball flies through the air after you throw it. Ignore air resistance.',f:[F('g','down')],why:'Once it leaves your hand nothing is pushing it. Only gravity acts. There’s no normal force because nothing touches it.'},
+ {v:4,obj:'Ornament',scene:'none',text:'You toss an ornament straight up. It’s still on its way up. Ignore air resistance.',f:[F('g','down')],why:'Even on the way up, only gravity acts. The “upward force” from your hand ended when the ornament left it. That’s why it slows down.'},
+ {v:4,obj:'Puck',scene:'floor',motion:'right',text:'A hockey puck glides to the right across a frozen pond with no friction.',f:[F('g','down'),F('N','up')],why:'With no friction, only gravity and the normal force from the ice act. No force is needed to keep it gliding.'},
+ {v:4,obj:'Snowball',scene:'floor',motion:'left',text:'A snowball slides to the left across perfectly slick ice (no friction).',f:[F('g','down'),F('N','up')],why:'No friction and no push, so only gravity and the normal force act. It keeps sliding at a constant speed.'},
+ {v:4,obj:'Sled',scene:'floor',motion:'left',text:'A sled was pulled to the left, then the rope came off. The sled keeps sliding left across the snow and slows down.',f:[F('g','down'),F('N','up'),F('k','right')],why:'No rope means no tension. Gravity, normal force, and kinetic friction to the right (against the sliding) are left.'},
+ {v:5,obj:'Sled',scene:'floor',text:'A rope pulls a heavy sled to the left, but the sled doesn’t move.',f:[F('g','down'),F('N','up'),F('T','left'),F('s','right')],why:'Gravity down, normal up, tension to the left, and static friction to the right. It’s static friction because the sled isn’t sliding.'},
+ {v:5,obj:'Card',scene:'wallR',text:'You hold a holiday card against a wall by pressing on it (the wall is on the right). The card doesn’t slide down.',f:[F('g','down'),F('a','right'),F('N','left'),F('s','up')],why:'Your hand pushes right (applied). The wall pushes back left (normal). Gravity pulls down, and static friction from the wall holds the card up.'},
+ {v:5,obj:'Present',scene:'wallL',text:'You pin a small present against a wall with your hand (the wall is on the left). It doesn’t slide down.',f:[F('g','down'),F('a','left'),F('N','right'),F('s','up')],why:'Your push points left into the wall, the wall pushes back right (normal), gravity pulls down, and static friction holds the present up.'},
+ {v:5,obj:'Present',scene:'floor',motion:'right',text:'A present sits in the back of a pickup truck. The truck speeds up to the right and the present doesn’t slip.',f:[F('g','down'),F('N','up'),F('s','right')],why:'Gravity down, normal up, and static friction from the truck bed pushing the present forward (right). That’s the only force that can speed it up with the truck.'},
+ {v:5,obj:'Present',scene:'floor',motion:'right',text:'A present sits in the back of a truck moving to the right. The truck slows down and the present doesn’t slip.',f:[F('g','down'),F('N','up'),F('s','left')],why:'For the present to slow down with the truck, something must push it backward. That’s static friction from the truck bed, pointing left.'},
+ {v:5,obj:'Sled',scene:'floor',text:'A reindeer pulls a sled to the right with a rope and an elf pushes it to the right too, but the sled is stuck and doesn’t move.',f:[F('g','down'),F('N','up'),F('T','right'),F('a','right'),F('s','left')],why:'Two forces point right (tension and the push). Gravity down, normal up, and static friction to the left balances both pulls.'},
+ {v:5,obj:'Sled',scene:'floor',motion:'right',text:'A reindeer pulls a sled to the right while an elf pushes back on it to the left. The sled still slides to the right.',f:[F('g','down'),F('N','up'),F('T','right'),F('a','left'),F('k','left')],why:'Tension right, the elf’s push left, and kinetic friction left (against the sliding), plus gravity down and normal up.'}
+];
+
+/* ---------- question helpers ---------- */
+function mc(prompt,correct,wrongs,why,extra={}){const opts=shuffle([correct,...wrongs]);return Object.assign({type:'mc',prompt,opts,ans:opts.indexOf(correct),why},extra);}
+function fixedMC(prompt,opts,ans,why,extra={}){return Object.assign({type:'mc',prompt,opts,ans,why},extra);}
+function forceMC(prompt,correct,why){const others=shuffle(FORDER.map(k=>FK[k].name).filter(n=>n!==correct)).slice(0,3);return mc(prompt,correct,others,why);}
+function num(prompt,ans,dir,why,extra={}){return Object.assign({type:'num',prompt,ans,dir:!!dir,ansDir:dir||null,unit:'N',why},extra);}
+function numOpts(c,cands){
+  const out=[];cands.forEach(x=>{x=Math.round(x*100)/100;if(x>0&&x!==c&&!out.includes(x))out.push(x);});
+  let k=1;while(out.length<3){const x=c+10*k*(k%2?1:-1);if(x>0&&x!==c&&!out.includes(x))out.push(x);k++;}
+  return out.slice(0,3);
+}
+const G=()=>S.settings.g;
+const diff=a=>Math.max(5,a+pick([-1,1])*ri(10,30,5));
+const an=o=>/^[aeiou]/.test(o)?'an '+o:'a '+o;
+const HD=['right','left'];
+const nd=n=>n===0?'none':null;
+
+/* ---------- Name That Force ---------- */
+const ID={
+100:[
+ ()=>forceMC('A rope hauls a sack of toys up onto the roof. What force does the rope exert on the sack?','Tension','Ropes, strings, cables and chains pull with tension.'),
+ ()=>forceMC('What force pulls falling snowflakes down toward the ground?','Gravity','Earth’s gravity pulls every object with mass down toward Earth’s center, snowflakes included.'),
+ ()=>forceMC('An elf pushes a cart full of presents. What force do the elf’s hands exert on the cart?','Applied force','A push or pull from a person (or an elf) is an applied force.'),
+ ()=>forceMC('Your boot kicks a snowball across the ice. What force does your boot exert on the snowball?','Applied force','A kick is a push from your foot, so it’s an applied force.'),
+ ()=>forceMC('A string holds an ornament on the tree. What force does the string exert on the ornament?','Tension','Strings pull with tension.'),
+ ()=>forceMC('What force makes a sled speed up as it goes down a snowy hill?','Gravity','Gravity pulls the sled down, and on a slope part of that pull points down the hill.'),
+ ()=>forceMC('You pull a wagon of presents by its handle. What force does your hand exert on the wagon?','Applied force','Your hand pushing or pulling is an applied force.'),
+ ()=>forceMC('The floor holds up a heavy Christmas tree stand. What force does the floor exert upward on the stand?','Normal force','A surface pushing back on something resting on it is the normal force.')
+],
+200:[
+ ()=>forceMC('A table pushes up on a gingerbread house resting on it. What is this force called?','Normal force','A surface pushes back on whatever rests on it. That support force is the normal force.'),
+ ()=>forceMC('When you walk on a snowy sidewalk, your boot pushes back on the ground without slipping. What force keeps it from slipping?','Static friction','Your boot isn’t sliding against the ground, so the grip is static friction.'),
+ ()=>forceMC('A sled slides across rough pavement and slows down. What force slows it?','Kinetic friction','The sled is sliding, so the friction is kinetic friction.'),
+ ()=>forceMC('A reindeer’s harness strap pulls Santa’s sleigh forward. What force does the strap exert on the sleigh?','Tension','Straps, ropes and cables pull with tension.'),
+ ()=>forceMC('A wreath hangs on a door from a ribbon. What force does the ribbon exert on the wreath?','Tension','A ribbon pulling on something is tension.'),
+ ()=>forceMC('Your mittens slide along an icy railing as you hold on. What force acts between the mittens and the railing?','Kinetic friction','The mittens are sliding along the railing, so it’s kinetic friction.'),
+ ()=>forceMC('A snowman sits on the ground. The ground pushes up on it. What is this force called?','Normal force','The ground’s upward support push is the normal force.'),
+ ()=>forceMC('A stack of presents sits on a shelf. What force pulls the presents toward the floor?','Gravity','Gravity pulls everything toward Earth.')
+],
+300:[
+ ()=>forceMC('Which force always pushes at a right angle (perpendicular) to the surface an object is touching?','Normal force','“Normal” means perpendicular. The normal force always points straight out from the surface.'),
+ ()=>forceMC('A present sits on a steep, snowy roof and doesn’t slide down. Which force holds it in place?','Static friction','The present is trying to slide but isn’t moving, so static friction holds it.'),
+ ()=>forceMC('Your weight is the size of which force acting on you?','Gravity','Weight is the force of gravity on you: mass × g.'),
+ ()=>forceMC('A car’s brakes lock and it skids across a snowy road. Which force acts between the skidding tires and the road?','Kinetic friction','Skidding tires slide over the road, so the friction is kinetic.'),
+ ()=>forceMC('A car is parked on an icy hill and doesn’t slide. Which force keeps its tires from sliding down?','Static friction','The tires aren’t sliding, so static friction is holding the car.'),
+ ()=>mc('Which force can PUSH but can never PULL?','Normal force',['Tension','Gravity','Applied force'],'A surface can only push on you. It can never pull you toward it. (Applied forces can push or pull.)'),
+ ()=>mc('Which force can PULL but can never PUSH?','Tension',['Normal force','Applied force','Static friction'],'You can’t push something with a rope. Ropes and strings only pull.'),
+ ()=>forceMC('Which force always points straight down, toward the center of Earth?','Gravity','Gravity always pulls straight down toward Earth’s center.')
+],
+400:[
+ ()=>mc('Which of these forces can act on an object WITHOUT touching it?','Gravity',['Normal force','Tension','Kinetic friction'],'Gravity acts at a distance. Normal force, tension and friction all need contact.'),
+ ()=>mc('A present sits under the tree on a flat floor, and nobody pushes it sideways. How much friction acts on it?','0 N',['The same as its weight','The maximum static friction','The kinetic friction'],'Static friction only appears to oppose a push. With no sideways push there’s nothing to oppose, so friction is 0 N.'),
+ ()=>{const W=ri(20,90,10);return mc(`A ${W} N present rests on a flat table. How big is the normal force on it?`,`${W} N`,[`0 N`,`${W/2} N`,`${W*2} N`],`The present isn’t moving up or down, so the forces balance. The table pushes up with ${W} N to cancel ${W} N of gravity.`);},
+ ()=>{const W=ri(2,12,2);return mc(`A ${W} N ornament hangs still from a branch by a string. What is the tension in the string?`,`${W} N`,[`0 N`,`${W*2} N`,`${W/2} N`],`The ornament is at rest, so tension up must equal gravity down: ${W} N.`);},
+ ()=>mc('You lean against a wall. Which way does the wall’s normal force on you point?','Straight out of the wall, toward you',['Into the wall','Straight down','Straight up'],'A normal force always points straight out of the surface, so the wall pushes you away from it.'),
+ ()=>mc('A sled slides DOWN a snowy hill. Which way does kinetic friction on the sled point?','Up the hill',['Down the hill','Straight down','Straight up'],'Friction points against the sliding. The sled slides down the hill, so friction points up the hill.'),
+ ()=>{const W=ri(40,100,10),A=ri(10,W-20,5);return mc(`A ${W} N present sits on a table. You pull up on it with ${A} N, which isn’t enough to lift it. How big is the normal force now?`,`${W-A} N`,[`${W} N`,`${W+A} N`,`0 N`],`Up: your ${A} N + normal force. Down: ${W} N. It doesn’t move, so normal = ${W} − ${A} = ${W-A} N.`);},
+ ()=>mc('A rope holds a bag of toys in the air. The rope is cut. Right after, which forces act on the bag? (Ignore air.)','Only gravity',['Gravity and tension','No forces at all','Gravity and normal force'],'Once the rope is cut there’s no tension, and nothing touches the bag. Only gravity is left.')
+],
+500:[
+ ()=>mc('You press DOWN on a present resting on a table. What happens to the normal force from the table?','It increases',['It decreases','It stays the same','It drops to zero'],'The table has to balance gravity AND your push, so it pushes up harder.'),
+ ()=>mc('Why is it harder to START a heavy toy chest sliding than to KEEP it sliding?','Maximum static friction is bigger than kinetic friction',['Gravity gets weaker once it moves','The normal force disappears once it moves','Kinetic friction is bigger than static friction'],'You have to beat the maximum static friction to get it going. Once it slides, the smaller kinetic friction takes over.'),
+ ()=>mc('Reindeer pull a sleigh across the snow at a constant speed. Compared to the kinetic friction on the sleigh, the pull (tension) is…','Equal',['Larger','Smaller','Zero'],'Constant speed means net force = 0 N, so the pull forward exactly balances friction backward.'),
+ ()=>mc('You lift a present straight up at a constant speed. Compared to the present’s weight, your applied force is…','Equal to its weight',['Bigger than its weight','Smaller than its weight','Zero'],'Constant speed means balanced forces, so your push up equals gravity down. You only need extra force to speed it up.'),
+ ()=>mc('A sled slides down a snowy hill at a constant speed. What must be true?','The forces on it are balanced',['Gravity on it is zero','There is no friction on it','The net force points down the hill'],'Constant speed (no speeding up or slowing down) means net force = 0 N. The forces balance.'),
+ ()=>mc('You push a heavy chest and it doesn’t move. A friend says, “Your push is smaller than the friction.” What’s wrong with that?','Static friction equals your push exactly, so they’re the same size',['Nothing. The push really is smaller.','Friction is zero because the chest isn’t moving','Static friction is always at its maximum'],'Static friction only grows as big as it needs to. If the chest stays still, friction exactly matches your push.'),
+ ()=>{const W=ri(2,8,1)*20;return mc(`A ${W} N banner hangs from two vertical ropes that share the load evenly. What is the tension in EACH rope?`,`${W/2} N`,[`${W} N`,`${W*2} N`,`${W/4} N`],`The two ropes together hold up ${W} N, so each one pulls up with ${W/2} N.`);},
+ ()=>mc('Why does a sled slide farther on ice than on grass?','Ice gives much less kinetic friction',['Ice has more gravity','Ice pushes the sled forward','Grass has no normal force'],'Ice is slick, so there’s less kinetic friction slowing the sled down.')
+]};
+
+/* ---------- Friction Lab ---------- */
+const FR={
+100:[
+ ()=>mc('A present sits still on a snowy roof. Which kind of friction acts on it?','Static friction',['Kinetic friction','No friction','Tension'],'It isn’t sliding, so the friction is static.'),
+ ()=>mc('A sled slides down a snowy hill. Which kind of friction acts on it?','Kinetic friction',['Static friction','No friction','Normal force'],'It’s sliding, so the friction is kinetic.'),
+ ()=>mc('Which way does friction point?','Against the sliding (or the attempted sliding)',['The same way the object moves','Straight up','Straight down'],'Friction always opposes sliding between surfaces.'),
+ ()=>mc('Kinetic friction acts when two surfaces are…','Sliding past each other',['Not moving relative to each other','Not touching','Hanging from a string'],'Kinetic means motion. Static friction is for surfaces that aren’t sliding.'),
+ ()=>mc('Which kind of friction do you have to overcome to START a heavy sled moving?','Static friction',['Kinetic friction','Tension','Gravity'],'Before it moves, static friction holds it in place. You have to beat it to get the sled going.'),
+ ()=>mc('You lower a sack with a rope and the rope slides through your gloves. What kind of friction acts between the gloves and the rope?','Kinetic friction',['Static friction','No friction','Normal force'],'The rope is sliding through your gloves, so it’s kinetic friction.'),
+ ()=>mc('Rubbing your hands together to warm them up on a cold day is an example of…','Kinetic friction',['Static friction','Tension','Normal force'],'Your hands slide against each other, and kinetic friction turns that motion into heat.'),
+ ()=>mc('Which surface gives a sliding sled the LEAST friction?','Smooth ice',['Gravel','Carpet','Grass'],'Smooth ice is the slickest surface, so it has the least friction.')
+],
+200:[
+ ()=>{const o=pick(OBJ),S=ri(40,120,10),below=Math.random()<.5,P=below?ri(15,S-10,5):ri(S+10,S+60,5);
+  const p=`The maximum static friction between ${an(o)} and the floor is ${S} N. You push the ${o} with ${P} N. What happens?`;
+  if(below)return mc(p,`It stays put. Static friction pushes back with ${P} N.`,[`It stays put. Static friction pushes back with ${S} N.`,'It starts to slide.','It stays put. Friction is 0 N.'],`${P} N is less than the ${S} N maximum, so static friction matches your push exactly: ${P} N. Static friction only gets as big as it needs to.`);
+  return mc(p,'It starts to slide.',[`It stays put. Static friction grows to ${P} N.`,`It stays put. Static friction pushes back with ${S} N.`,'It slides, and friction becomes 0 N.'],`${P} N is more than the ${S} N that static friction can give, so the ${o} breaks loose. Kinetic friction takes over.`);},
+ ()=>{const d=pick(HD);return fixedMC(`A sled slides to the ${d.toUpperCase()} across the snow. Which way does kinetic friction on the sled point?`,['Left','Right','Up','Down'],d==='right'?0:1,`Friction points against the sliding. The sled slides ${d}, so friction points ${OPP[d]}.`);},
+ ()=>{const d=pick(HD);return fixedMC(`You push a toy chest to the ${d.toUpperCase()}, but it doesn’t move. Which way does static friction on the chest point?`,['Left','Right','Up','Down'],d==='right'?0:1,`Static friction pushes against the way you’re trying to slide it, so it points ${OPP[d]}.`);},
+ ()=>mc('Why do people spread sand on icy sidewalks?','To increase friction so boots don’t slip',['To decrease friction so people can slide','To increase gravity','To make the normal force zero'],'Sand makes the surface rougher, so there’s more friction between your boots and the ground.'),
+ ()=>mc('For the same sled on the same snow, which is usually bigger?','The maximum static friction',['The kinetic friction','They’re always exactly equal','Neither. Friction is always 0 N.'],'It usually takes more force to get something started than to keep it sliding. Maximum static friction is bigger than kinetic friction.')
+],
+300:[
+ ()=>{const o=pick(OBJ),S=ri(60,140,10),K=S-ri(10,30,5),below=Math.random()<.5;let P=below?ri(20,S-10,5):ri(S+10,S+60,5);if(below&&P===K)P-=5;
+  return num(`${cap(an(o))} has a maximum static friction of ${S} N and a kinetic friction of ${K} N. You push it with ${P} N. How big is the friction force on the ${o}?`,below?P:K,null,
+   below?`Your ${P} N push is less than ${S} N, so the ${o} doesn’t move. Static friction matches your push: ${P} N.`:`Your ${P} N push beats the ${S} N maximum, so the ${o} slides. Sliding means kinetic friction: ${K} N.`);},
+ ()=>{const S=ri(80,150,10),P1=ri(20,40,5),P2=ri(P1+10,S-10,5);
+  return num(`You push a toy chest with ${P1} N and it doesn’t move. You push harder, ${P2} N, and it still doesn’t move. (It can hold up to ${S} N.) How big is the static friction force now?`,P2,null,`The chest still isn’t moving, so static friction grows to match your push: ${P2} N.`);},
+ ()=>{const S=ri(70,130,10),K=S-ri(15,35,5);
+  return mc(`A sack of toys has a maximum static friction of ${S} N and a kinetic friction of ${K} N. It’s already sliding, and you keep pushing with exactly ${K} N. What happens?`,'It keeps sliding at a constant speed',['It speeds up','It stops instantly','It slows down and stops'],`Once it’s sliding, friction is ${K} N. Your ${K} N push balances it, so net force = 0 N and the speed stays the same.`);},
+ ()=>{const S=ri(50,110,10),K=S-ri(10,25,5),P=ri(K+5,S-5,5);
+  return mc(`A sled has a maximum static friction of ${S} N and a kinetic friction of ${K} N. It starts at rest and you push with ${P} N. What happens?`,'It stays at rest',['It starts to slide','It slides at a constant speed','It speeds up'],`To start it moving you have to beat ${S} N. Your ${P} N push is bigger than the kinetic friction but smaller than the maximum static friction, so it never gets started.`);}
+],
+400:[
+ ()=>{const P=ri(20,90,5);return num(`An elf pushes a sled to the right with ${P} N, and it slides across the snow at a constant speed. How big is the kinetic friction force on the sled?`,P,null,`Constant speed means the forces are balanced (net force = 0 N). Friction must cancel the push exactly: ${P} N, pointing left.`);},
+ ()=>{const a=ri(40,100,5),b=ri(10,a-10,5),f=a-b;return num(`Two elves push a heavy toy chest in opposite directions: ${a} N to the right and ${b} N to the left. The chest doesn’t move. How big is the static friction force, and which way does it point?`,f,'left',`The pushes leave ${a} − ${b} = ${f} N to the right. The chest stays put, so static friction cancels that: ${f} N to the left.`,{dirs:['left','right']});},
+ ()=>{const S=ri(60,120,10),a=ri(25,S-20,5),b=ri(10,50,5),moves=a+b>S;
+  return mc(`Static friction can hold a toy chest with up to ${S} N. You push it with ${a} N and it doesn’t move. Then a friend helps by pushing the same way with ${b} N. What happens?`,moves?'It starts to slide.':`It still doesn’t move. Static friction grows to ${a+b} N.`,moves?[`It still doesn’t move. Static friction grows to ${a+b} N.`,`It still doesn’t move. Static friction stays at ${a} N.`,`It slides, and friction drops to 0 N.`]:['It starts to slide.',`It still doesn’t move. Static friction stays at ${a} N.`,`It slides, and friction drops to 0 N.`],
+   moves?`Together you push with ${a} + ${b} = ${a+b} N. That’s more than the ${S} N static friction can hold, so the chest breaks loose.`:`Together you push with ${a} + ${b} = ${a+b} N. That’s still under the ${S} N limit, so static friction grows to match: ${a+b} N.`);},
+ ()=>{const T=ri(30,80,5),A=ri(10,40,5);return num(`A reindeer pulls a sled to the right with ${T} N and it slides at a constant speed. Then an elf adds a ${A} N push to the right. Kinetic friction stays the same. What is the net force now?`,A,'right',`Before the push, tension and friction were balanced (friction = ${T} N). The extra ${A} N push is unbalanced, so net force = ${A} N to the right.`,{dirs:['left','right']});},
+ ()=>{const S=ri(60,120,10),K=S-ri(15,35,5);return mc(`It takes ${S} N to get a toy chest moving, but only ${K} N to keep it sliding at a constant speed. Which is true?`,`Maximum static friction is ${S} N and kinetic friction is ${K} N`,[`Maximum static friction is ${K} N and kinetic friction is ${S} N`,`Both kinds of friction are ${S} N`,`Kinetic friction is 0 N once it moves`],`Getting it started means beating maximum static friction (${S} N). Constant speed while sliding means your push equals kinetic friction (${K} N).`);}
+],
+500:[
+ ()=>{const S=ri(60,120,10),K=S-ri(15,35,5),P=S+ri(5,30,5),net=P-K;
+   return num(`A sack of toys has a maximum static friction of ${S} N and a kinetic friction of ${K} N. You push it to the right with ${P} N. What is the net force on the sack once it’s sliding?`,net,'right',`${P} N beats the ${S} N maximum, so it slides. Sliding means kinetic friction: ${K} N to the left. Net = ${P} − ${K} = ${net} N to the right.`,{dirs:['left','right']});},
+ ()=>{const K=ri(10,40,5);
+   return num(`A present slides to the right across the floor after you let go. Kinetic friction on it is ${K} N. What is the net force on the present?`,K,'left',`With no push, the only sideways force is kinetic friction, pointing against the sliding: ${K} N to the left. That’s why it slows down.`,{dirs:['left','right']});},
+ ()=>{const T=ri(60,140,5),K=ri(15,45,5),A=ri(10,30,5),net=T-K-A;
+  return num(`A reindeer pulls a sled to the right with a ${T} N rope. An elf pushes back on the sled with ${A} N to slow it down. The sled keeps sliding right, and kinetic friction is ${K} N. What is the net force?`,Math.abs(net),net===0?'none':(net>0?'right':'left'),`Friction points against the sliding (left). Right: ${T} N. Left: ${A} + ${K} = ${A+K} N. Net = ${Math.abs(net)} N ${net>0?'right':net<0?'left':'(balanced)'}.`,{dirs:['left','right']});},
+ ()=>{const T=ri(50,120,5),A=ri(10,T-15,5),f=T-A;return num(`A rope pulls a sled to the left with ${T} N, and an elf pushes it to the right with ${A} N. The sled doesn’t move. How big is the static friction, and which way does it point?`,f,'right',`Left: ${T} N. Right: ${A} N. That leaves ${f} N to the left, so static friction must be ${f} N to the right to keep the sled still.`,{dirs:['left','right']});},
+ ()=>{const S=ri(70,130,10),K=S-ri(15,30,5),P=ri(20,S-10,5);return num(`A toy chest at rest has a maximum static friction of ${S} N and a kinetic friction of ${K} N. You push it with ${P} N. What is the net force on the chest?`,0,'none',`${P} N is less than ${S} N, so the chest doesn’t move. Static friction matches your push, and the net force is 0 N. (The ${K} N kinetic friction doesn’t matter until it slides.)`,{dirs:['left','right']});}
+]};
+
+/* ---------- Net Force ---------- */
+function horizFBD(W,ad,a,c,extra=[]){return [F('g','down',W),F('N','up',W),F('a',ad,a),...extra,F('k',OPP[ad],c)];}
+const NET={
+100:[
+ ()=>{const o=pick(OBJ),a=ri(10,60,5),b=ri(10,60,5),d=pick(HD);
+  return num(`Two elves push ${an(o)} to the ${d}. One pushes with ${a} N and the other with ${b} N. What is the net force?`,a+b,d,`Forces in the same direction add: ${a} + ${b} = ${a+b} N to the ${d}.`,{dirs:['left','right']});},
+ ()=>{const a=ri(20,60,5),b=ri(20,60,5),c=ri(20,60,5);
+  return num(`Three reindeer pull Santa’s sleigh to the right with ${a} N, ${b} N, and ${c} N. Ignoring friction, what is the net force from the reindeer?`,a+b+c,'right',`All three pull the same way, so add them: ${a} + ${b} + ${c} = ${a+b+c} N to the right.`,{dirs:['left','right']});},
+ ()=>{const X=ri(20,80,5);
+  return num(`Two elves push a present from opposite sides, each with ${X} N. What is the net force on the present?`,0,'none',`${X} N right and ${X} N left cancel out. The forces are balanced, so the net force is 0 N.`,{dirs:['left','right']});},
+ ()=>{const a=ri(5,30,5),b=ri(5,30,5);
+  return num(`Two forces act on a sack of toys: ${a} N to the left and ${b} N to the left. What is the net force?`,a+b,'left',`Same direction, so add: ${a} + ${b} = ${a+b} N to the left.`,{dirs:['left','right']});}
+],
+200:[
+ ()=>{const L=ri(60,200,5);let R=ri(60,200,5);if(R===L)R+=15;const n=Math.abs(L-R),d=L>R?'left':'right';
+  return num(`Elves vs. reindeer tug-of-war! The elves pull left with ${L} N and the reindeer pull right with ${R} N. What is the net force on the rope?`,n,d,`Opposite forces subtract: ${Math.max(L,R)} − ${Math.min(L,R)} = ${n} N, toward the stronger side (${d}).`,{dirs:['left','right']});},
+ ()=>{const a=ri(40,120,5),b=ri(10,a-10,5);
+  return num(`A reindeer pulls a sled to the right with ${a} N. Friction pushes back on it with ${b} N. What is the net force?`,a-b,'right',`Opposite directions subtract: ${a} − ${b} = ${a-b} N, in the direction of the bigger force (right).`,{dirs:['left','right']});},
+ ()=>{const W=ri(50,150,10),T=W+pick([-1,1])*ri(10,40,5),n=Math.abs(T-W),d=T>W?'up':'down';
+  return num(`A crane pulls up on a sack of toys with ${T} N. Gravity pulls down on it with ${W} N. What is the net force?`,n,d,`${Math.max(T,W)} − ${Math.min(T,W)} = ${n} N, toward the bigger force (${d}).`,{dirs:['up','down']});},
+ ()=>{const a=ri(30,90,5);let b=ri(30,90,5);if(a===b)b+=10;const n=Math.abs(a-b),d=a>b?'right':'left';
+  return num(`Santa pushes a present to the right with ${a} N, and an elf pushes it to the left with ${b} N. What is the net force?`,n,d,`Subtract: ${Math.max(a,b)} − ${Math.min(a,b)} = ${n} N ${d}.`,{dirs:['left','right']});}
+],
+300:[
+ ()=>{const W=ri(40,150,10),ad=pick(HD),a=ri(30,120,5),bal=Math.random()<.2;let c=bal?a:ri(10,a+40,5);if(!bal&&c===a)c+=10;
+  const n=Math.abs(a-c),d=n===0?'none':(a>c?ad:OPP[ad]);
+  return num('What is the net force on this present?',n,d,`Up/down: ${W} N up and ${W} N down cancel. Left/right: ${a} N ${ad} and ${c} N ${OPP[ad]}. ${n===0?'Those cancel too, so the net force is 0 N.':`Net = ${Math.max(a,c)} − ${Math.min(a,c)} = ${n} N ${d}.`}`,{fig:fbdSVG(horizFBD(W,ad,a,c))});},
+ ()=>{const W=ri(30,90,10),t=Math.random()<.2?W:diff(W),h=ri(15,50,5),n=Math.abs(t-W),d=n===0?'none':(t>W?'up':'down');
+  return num('What is the net force on this ornament?',n,d,`Left/right: ${h} N each way, they cancel. Up/down: ${t} N up vs ${W} N down. ${n===0?'Balanced, so the net force is 0 N.':`Net = ${n} N ${d}.`}`,{fig:fbdSVG([F('g','down',W),F('T','up',t),F('a','right',h),F('a','left',h)])});},
+ ()=>{const a=ri(20,60,5),b=ri(20,60,5),c=ri(20,100,5),net=a+b-c,n=Math.abs(net),d=net===0?'none':(net>0?'right':'left');
+  return num(`Two elves push a toy chest to the right with ${a} N and ${b} N. A third elf pushes it to the left with ${c} N. What is the net force?`,n,d,`Right: ${a} + ${b} = ${a+b} N. Left: ${c} N. ${n===0?'Balanced, net = 0 N.':`Net = ${n} N ${d}.`}`,{dirs:['left','right']});}
+],
+400:[
+ ()=>{const W=ri(50,150,10),ad=pick(HD),b=ri(10,60,5),c=ri(10,50,5),bal=Math.random()<.2,a=bal?b+c:ri(40,150,5);
+  const net=a-b-c,n=Math.abs(net),d=net===0?'none':(net>0?ad:OPP[ad]);
+  return num('What is the net force on this toy chest?',n,d,`Up/down cancel (${W} N each). Toward the ${ad}: ${a} N. Toward the ${OPP[ad]}: ${b} + ${c} = ${b+c} N. ${n===0?'Balanced, so the net force is 0 N.':`Net = ${n} N ${d}.`}`,{fig:fbdSVG(horizFBD(W,ad,a,c,[F('T',OPP[ad],b)]))});},
+ ()=>{const W=ri(60,150,10),ad=pick(HD),a=ri(20,70,5),t=ri(20,70,5),c=ri(10,60,5),net=a+t-c,n=Math.abs(net),d=net===0?'none':(net>0?ad:OPP[ad]);
+  return num('What is the net force on this sled?',n,d,`Up/down cancel. Toward the ${ad}: ${a} + ${t} = ${a+t} N. Toward the ${OPP[ad]}: ${c} N. ${n===0?'Balanced, net = 0 N.':`Net = ${n} N ${d}.`}`,{fig:fbdSVG([F('g','down',W),F('N','up',W),F('a',ad,a),F('T',ad,t),F('k',OPP[ad],c)])});},
+ ()=>{const W=ri(30,80,10)*10,R=ri(80,200,10),f=ri(20,R-20,10);
+  return num(`Four forces act on a sleigh: the reindeer pull ${R} N to the right, friction is ${f} N to the left, gravity is ${W} N down, and the normal force is ${W} N up. What is the net force?`,R-f,'right',`Gravity and normal force cancel (${W} N each). Left/right: ${R} − ${f} = ${R-f} N to the right.`);}
+],
+500:[
+ ()=>{const big=Math.random()<.5,m=big?ri(400,900,50):ri(50,200,10),W=m*G();const T=Math.round(W+pick([-1,1])*(big?ri(100,400,50):ri(30,150,10)));
+   const net=T-W,n=Math.abs(net),d=net>0?'up':'down';
+   return num(`A crane cable pulls up on a ${m} kg ${big?'sleigh':'sack of toys'} with a tension of ${T} N. What is the net force on it? (g = ${G()} N/kg)`,n,d,`Gravity = m × g = ${m} × ${G()} = ${fmt(W)} N down. Tension = ${T} N up. Net = ${fmt(Math.max(T,W))} − ${fmt(Math.min(T,W))} = ${fmt(n)} N ${d}.`,{dirs:['up','down']});},
+ ()=>{const X=ri(10,60,5),P=X+ri(15,80,5);
+   return num(`The net force on a sled is ${X} N to the right. An elf pushes it to the right with ${P} N, and friction acts to the left. How big is the friction force?`,P-X,null,`Net = push − friction, so friction = ${P} − ${X} = ${P-X} N.`);},
+ ()=>{const a=ri(60,120,5),b=ri(15,50,5),c=ri(5,25,5),n=a-b-c;
+  return num(`One reindeer pulls a sled to the right with ${a} N. Another pulls it to the left with ${b} N. The sled slides to the right, and kinetic friction on it is ${c} N. What is the net force?`,Math.abs(n),n===0?'none':(n>0?'right':'left'),`Friction points against the sliding, so it points left. Right: ${a} N. Left: ${b} + ${c} = ${b+c} N. Net = ${Math.abs(n)} N ${n>0?'right':n<0?'left':'(balanced)'}.`,{dirs:['left','right']});},
+ ()=>{const T=ri(60,140,5),K=ri(10,T-20,5),A=T-K;
+  return num(`Reindeer pull a sleigh to the right with ${T} N while it slides. Kinetic friction is ${K} N. An elf wants the net force to be exactly 0 N. How hard must the elf push, and which way?`,A,'left',`Right: ${T} N. Left so far: ${K} N. To balance, the elf adds ${T} − ${K} = ${A} N to the left.`,{dirs:['left','right']});},
+ ()=>{const L=ri(80,180,5),X=ri(10,50,5);
+  return num(`In a tug-of-war, the net force on the rope is ${X} N to the right. The left team pulls with ${L} N. How hard is the right team pulling?`,L+X,null,`Right − left = net, so right = ${L} + ${X} = ${L+X} N.`);}
+]};
+
+/* ---------- Diagram Detective ---------- */
+const DD={
+100:[
+ ()=>{const bal=Math.random()<.5;let forces,why;
+  if(Math.random()<.6){const W=ri(40,120,10),a=ri(20,80,5),b=bal?a:diff(a);forces=[F('g','down',W),F('N','up',W),F('a','right',a),F('k','left',b)];
+   why=`Up and down: ${W} N vs ${W} N, balanced. Left and right: ${b} N vs ${a} N, ${bal?'balanced. Every force is canceled, so net force = 0 N.':`unbalanced. Net = ${Math.abs(a-b)} N ${a>b?'right':'left'}.`}`;}
+  else{const W=ri(20,90,10),t=bal?W:diff(W);forces=[F('g','down',W),F('T','up',t)];
+   why=`Tension ${t} N up vs gravity ${W} N down: ${bal?'equal, so the forces are balanced.':`not equal. Net = ${Math.abs(t-W)} N ${t>W?'up':'down'}.`}`;}
+  return fixedMC('Are the forces on this object balanced?',['Yes, balanced (net force = 0 N)','No, unbalanced'],bal?0:1,why,{fig:fbdSVG(forces)});},
+ ()=>{const s=pick(SCN),n=s.f.length,start=Math.max(1,Math.min(n-1,2)),opts=[start,start+1,start+2,start+3].map(String);
+  return fixedMC('How many forces act on this object?',opts,opts.indexOf(String(n)),`Count the arrows: ${s.f.map(x=>FK[x.k].name.toLowerCase()).join(', ')}. That’s ${n}.`,{fig:fbdSVG(s.f.map(x=>F(x.k,x.d)))});},
+ ()=>{const W=ri(20,90,10);const up=Math.random()<.5;const forces=up?[F('g','down',W),F('N','up',W)]:[F('g','down',W),F('T','up',W)];
+  return mc('Which force is pushing or pulling UP on this object?',up?'Normal force':'Tension',[up?'Tension':'Normal force','Gravity','Kinetic friction'],`The arrow pointing up is labeled F${up?'N, the normal force':'T, tension'}.`,{fig:fbdSVG(forces)});}
+],
+200:[
+ ()=>{const which=pick(['h','h','v','none']);let forces,dir,why;
+  if(which==='v'){const W=ri(20,90,10),t=diff(W);forces=[F('g','down',W),F('T','up',t)];dir=t>W?'up':'down';why=`Tension ${t} N up vs gravity ${W} N down. The bigger one wins: net force points ${dir}.`;}
+  else{const W=ri(40,120,10),ad=pick(HD),a=ri(20,90,5),b=which==='none'?a:diff(a);forces=[F('g','down',W),F('N','up',W),F('a',ad,a),F('k',OPP[ad],b)];
+   dir=a===b?'none':(a>b?ad:OPP[ad]);why=`Up and down cancel. ${a} N ${ad} vs ${b} N ${OPP[ad]}: ${dir==='none'?'equal, so there is no net force.':`net force points ${dir}.`}`;}
+  return fixedMC('Which way does the net force on this object point?',['Left','Right','Up','Down','Nowhere. The forces are balanced.'],{left:0,right:1,up:2,down:3,none:4}[dir],why,{fig:fbdSVG(forces)});},
+ ()=>{const W=ri(40,120,10),A=ri(20,80,5);let K=diff(A);const vert=Math.random()<.5;let forces,ans;
+  if(vert){const t=diff(W);forces=[F('g','down',W),F('T','up',t),F('a','right',A),F('k','left',A)];ans='Applied force and kinetic friction';}
+  else{forces=[F('g','down',W),F('N','up',W),F('a','right',A),F('k','left',K)];ans='Gravity and normal force';}
+  return mc('Which two forces on this diagram cancel each other out?',ans,['Gravity and normal force','Applied force and kinetic friction','Gravity and applied force','Tension and kinetic friction'].filter(x=>x!==ans).slice(0,3),`Look for two arrows that are the same size and point in opposite directions. Here that’s ${ans.toLowerCase()}.`,{fig:fbdSVG(forces)});}
+],
+300:[
+ ()=>{const s=pick(SCN.filter(x=>x.v<=3));const correct=s.f.map(x=>({k:x.k,d:x.d}));
+  const muts=[];const add=a=>{const k=fkey(a);if(k!==fkey(correct)&&!muts.some(m=>fkey(m)===k))muts.push(a);};
+  correct.forEach((x,i)=>{if(x.k!=='g')add(correct.filter((_,j)=>j!==i));});
+  correct.forEach((x,i)=>{if(x.k==='s'||x.k==='k')add(correct.map((y,j)=>j===i?{k:x.k==='s'?'k':'s',d:y.d}:y));});
+  correct.forEach((x,i)=>{if(['s','k','T'].includes(x.k))add(correct.map((y,j)=>j===i?{k:y.k,d:OPP[y.d]}:y));});
+  if(!correct.some(x=>x.k==='a'))add([...correct,{k:'a',d:s.motion||pick(HD)}]);
+  if(!correct.some(x=>x.k==='N'))add([...correct,{k:'N',d:'up'}]);
+  if(!correct.some(x=>x.k==='s'||x.k==='k'))add([...correct,{k:'k',d:'left'}]);
+  if(!correct.some(x=>x.k==='T'))add([...correct,{k:'T',d:'up'}]);
+  const all=shuffle([correct,...shuffle(muts).slice(0,3)]);
+  return {type:'pics',prompt:`${s.text} Which free body diagram is correct?`,opts:all.map(a=>fbdSVG(a.map(x=>F(x.k,x.d)),{mini:true})),ans:all.indexOf(correct),why:s.why};},
+ ()=>{const s=pick(SCN.filter(x=>x.v>=2&&x.v<=4&&x.f.length>=2));const mi=ri(0,s.f.length-1),miss=s.f[mi],shown=s.f.filter((_,j)=>j!==mi);
+  const name=FK[miss.k].name,others=FORDER.map(k=>FK[k].name).filter(n=>n!==name),wrong=[...shuffle(others.filter(n=>!shown.some(x=>FK[x.k].name===n))),...shuffle(others.filter(n=>shown.some(x=>FK[x.k].name===n)))].slice(0,3);
+  return mc(`${s.text} This diagram is missing one force. Which one?`,name,wrong,s.why,{fig:fbdSVG(shown.map(x=>F(x.k,x.d)),{scene:s.scene,obj:s.obj})});}
+],
+400:[
+ ()=>{const md=pick(HD),W=ri(40,120,10),b=ri(15,50,5),mode=pick(['up','down','const','coast']);
+  let forces,ans,why;
+  if(mode==='coast'){forces=[F('g','down',W),F('N','up',W),F('k',OPP[md],b)];ans=1;why=`The only sideways force is friction, pointing ${OPP[md]}, against the motion. Net force opposite the motion means it slows down.`;}
+  else{const a=mode==='up'?b+ri(10,40,5):mode==='down'?Math.max(5,b-ri(5,b-5,5)):b;
+   forces=[F('g','down',W),F('N','up',W),F('a',md,a),F('k',OPP[md],b)];
+   ans=a>b?0:a<b?1:2;
+   why=a>b?`${a} N ${md} beats ${b} N of friction. Net force points the same way it’s moving, so it speeds up.`:a<b?`Friction (${b} N) is bigger than the ${a} N push. Net force points against the motion, so it slows down.`:`${a} N and ${b} N cancel. Net force = 0 N, so it keeps moving at a constant speed.`;}
+  return fixedMC(`This sled is already sliding to the ${md}. What happens to its motion?`,['It speeds up','It slows down','It keeps a constant speed','It stops instantly'],ans,why,{fig:fbdSVG(forces),motion:md});},
+ ()=>{const kind=pick(['h','v','bal']);let forces,ans,why;
+  if(kind==='v'){const W=ri(20,80,10),t=diff(W);forces=[F('g','down',W),F('T','up',t)];ans=t>W?2:3;why=`Tension ${t} N up vs gravity ${W} N down. The net force points ${t>W?'up':'down'}, so it starts moving ${t>W?'up':'down'}.`;}
+  else{const W=ri(40,100,10),a=ri(20,80,5),t=kind==='bal'?a:diff(a);forces=[F('g','down',W),F('N','up',W),F('a','right',a),F('T','left',t)];
+   ans=a===t?4:(a>t?1:0);why=a===t?'Every force is balanced, so the net force is 0 N. An object at rest stays at rest.':`Up/down cancel. ${a} N right vs ${t} N left, so it starts moving ${a>t?'right':'left'}.`;}
+  return fixedMC('This object starts at rest on slick ice (no friction). What happens next?',['It starts moving left','It starts moving right','It starts moving up','It starts moving down','It stays at rest'],ans,why,{fig:fbdSVG(forces)});}
+],
+500:[
+ ()=>{const v=pick(['rest','lift','const']);let forces,c,cands,why;
+  if(v==='rest'){const a=ri(20,60,5),b=ri(10,40,5),W=ri(60,120,10);c=a+b;forces=[F('g','down',W),F('N','up',W),F('a','right',a),F('T','right',b),F('s','left',c,'?')];cands=[Math.abs(a-b),a,b];why=`Right: ${a} + ${b} = ${c} N. For net force = 0 N, static friction must be ${c} N to the left.`;}
+  else if(v==='lift'){const W=ri(60,150,10),t=ri(10,W-20,5);c=W-t;forces=[F('g','down',W),F('T','up',t),F('N','up',c,'?')];cands=[W+t,W,t];why=`Up: tension ${t} N + normal. Down: ${W} N. For balance, normal = ${W} − ${t} = ${c} N.`;}
+  else{const a=ri(60,140,5),b=ri(10,40,5);c=a-b;const W=ri(50,120,10);forces=[F('g','down',W),F('N','up',W),F('a','right',a),F('T','left',b),F('k','left',c,'?')];cands=[a+b,a,b];why=`Right: ${a} N. Left: ${b} N + friction. Balanced means ${b} + friction = ${a}, so friction = ${c} N.`;}
+  return mc('This object’s net force is 0 N. How big is the missing force (?)',`${c} N`,numOpts(c,cands).map(x=>`${x} N`),why,{fig:fbdSVG(forces)});},
+ ()=>{const pool=shuffle(SCN.filter(x=>x.v>=2)),pickd=[];pool.forEach(s=>{if(pickd.length<4&&!pickd.some(p=>fkey(p.f)===fkey(s.f)))pickd.push(s);});
+  const s=pickd[0],opts=shuffle(pickd.map(p=>p.text));
+  return {type:'mc',prompt:'Which situation does this free body diagram show?',opts,ans:opts.indexOf(s.text),why:s.why,fig:fbdSVG(s.f.map(x=>F(x.k,x.d)))};}
+]};
+
+/* ---------- Build the FBD ---------- */
+let SEEN={};
+try{SEEN=JSON.parse(localStorage.getItem('force-faceoff-xmas-seen'))||{};}catch(e){}
+function choose(key,n){
+  const idx=[...Array(n).keys()];
+  let fresh=idx.filter(i=>!S.used[key+i]&&!SEEN[key+i]);
+  if(!fresh.length){idx.forEach(i=>delete SEEN[key+i]);fresh=idx.filter(i=>!S.used[key+i]);}
+  if(!fresh.length)fresh=idx;
+  const i=pick(fresh);S.used[key+i]=1;SEEN[key+i]=1;
+  try{localStorage.setItem('force-faceoff-xmas-seen',JSON.stringify(SEEN));}catch(e){}
+  return i;
+}
+function fbdQ(val){
+  const pool=SCN.filter(x=>x.v===val/100);
+  const s=pool[choose('fbd'+val+'-',pool.length)];
+  return {type:'fbd',prompt:s.text+' Draw every force acting on the '+s.obj.toLowerCase()+'.',scene:s.scene,obj:s.obj,motion:s.motion||null,ans:s.f.map(x=>({k:x.k,d:x.d})),why:s.why};
+}
+function makeQuestion(cat,val){
+  if(cat==='fbd')return fbdQ(val);
+  const src={id:ID,fr:FR,net:NET,dd:DD}[cat][val];
+  return src[choose(cat+val+'-',src.length)]();
+}
+
+/* ---------- sound ---------- */
+let AC=null,sound=true;
+function tone(f,d,type='sine',vol=.12,when=0){
+  if(!sound)return;
+  try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
+    const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();
+    o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02);}catch(e){}
+}
+const bell=(f,w)=>{tone(f,.5,'sine',.12,w);tone(f*2.01,.35,'sine',.04,w);};
+const JINGLE=[[659,0],[659,.18],[659,.36],[659,.72],[659,.9],[659,1.08],[659,1.44],[784,1.62],[523,1.8],[587,1.98],[659,2.16]];
+function sfx(n){
+  if(n==='pick')tone(880,.06,'triangle',.06);
+  if(n==='good')[784,988,1175,1568].forEach((f,i)=>bell(f,i*.07));
+  if(n==='bad'){tone(220,.28,'triangle',.1);tone(165,.4,'triangle',.1,.16);}
+  if(n==='tick')tone(1320,.05,'triangle',.05);
+  if(n==='double'||n==='gift')JINGLE.slice(0,7).forEach(([f,w])=>bell(f,w*.8));
+  if(n==='win')JINGLE.forEach(([f,w])=>bell(f,w));
+  if(n==='snow'){tone(600,.15,'sine',.08);tone(300,.25,'triangle',.08,.12);}
+}
+
+/* ---------- snowfall + confetti ---------- */
+const sn=$('#snow'),sx=sn.getContext('2d');let flakes=[];
+function snowInit(){sn.width=innerWidth;sn.height=innerHeight;flakes=Array.from({length:Math.round(innerWidth/22)},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1+Math.random()*2.6,v:.3+Math.random()*.7,w:Math.random()*6}));}
+function snowStep(t){
+  sx.clearRect(0,0,sn.width,sn.height);sx.fillStyle='rgba(255,255,255,.55)';
+  flakes.forEach(f=>{f.y+=f.v;f.x+=Math.sin(t/1600+f.w)*.3;if(f.y>sn.height+4){f.y=-4;f.x=Math.random()*sn.width;}sx.beginPath();sx.arc(f.x,f.y,f.r,0,7);sx.fill();});
+  requestAnimationFrame(snowStep);
+}
+if(!RM){snowInit();addEventListener('resize',snowInit);requestAnimationFrame(snowStep);}
+
+const cv=$('#fx'),cx=cv.getContext('2d');let parts=[],raf=0;
+function burst(n,colors){
+  if(RM)return;
+  cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;
+  for(let i=0;i<n;i++)parts.push({x:innerWidth*(.2+Math.random()*.6),y:innerHeight*.35,vx:(Math.random()-.5)*16,vy:-Math.random()*16-4,r:5+Math.random()*7,c:pick(colors),a:Math.random()*6,va:(Math.random()-.5)*.4,life:120+Math.random()*60});
+  if(!raf)raf=requestAnimationFrame(step);
+}
+function step(){
+  const d=devicePixelRatio;cx.clearRect(0,0,cv.width,cv.height);
+  parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.45;p.vx*=.99;p.a+=p.va;p.life--;
+    cx.save();cx.translate(p.x*d,p.y*d);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r*d/2,-p.r*d/4,p.r*d,p.r*d/2);cx.restore();});
+  parts=parts.filter(p=>p.life>0&&p.y<innerHeight+40);
+  raf=parts.length?requestAnimationFrame(step):0;
+  if(!raf)cx.clearRect(0,0,cv.width,cv.height);
+}
+const FESTIVE=['#E0414F','#F2C552','#3F9B5F','#FFFFFF'];
+
+/* ---------- state ---------- */
+const SAVE='force-faceoff-xmas-v1';
+let S=null,Q=null,floats=[];
+let cfg={mode:2,names:[...TEAM_DEFAULT],timer:0,g:10,penalty:false,doubles:true};
+try{const c=JSON.parse(localStorage.getItem(SAVE+'-cfg'));if(c&&c.names)cfg=Object.assign(cfg,c);}catch(e){}
+
+function freshState(c){
+  const n=c.mode;
+  const teams=Array.from({length:n},(_,i)=>({name:(c.names[i]||'').trim()||(n===1?'Player':TEAM_DEFAULT[i]),color:TEAM_COLORS[i],score:0,streak:0,best:0,right:0,tries:0,gifts:0}));
+  const tiles=CATS.map(()=>VALUES.map(()=>({played:false,by:null,dbl:false})));
+  if(c.doubles){const spots=[];CATS.forEach((_,ci)=>VALUES.forEach((_,r)=>{if(r>0)spots.push([ci,r]);}));shuffle(spots).slice(0,2).forEach(([ci,r])=>tiles[ci][r].dbl=true);}
+  return {teams,cur:0,tiles,used:{},stats:CATS.map(()=>({asked:0,right:0})),settings:{timer:c.timer,g:c.g,penalty:c.penalty},over:false,started:false};
+}
+function save(){try{localStorage.setItem(SAVE,JSON.stringify(S));localStorage.setItem(SAVE+'-cfg',JSON.stringify(cfg));}catch(e){}}
+const solo=()=>S.teams.length===1;
+const short=n=>n.replace(/^team\s+/i,'');
+const allPlayed=()=>S.tiles.every(col=>col.every(t=>t.played));
+const tilesLeft=()=>S.tiles.reduce((a,col)=>a+col.filter(t=>!t.played).length,0);
+function addScore(i,d){if(!d)return;S.teams[i].score+=d;floats.push({i,d});}
+
+/* ---------- board ---------- */
+const BOW='<svg class="bow" viewBox="0 0 60 30" aria-hidden="true"><path d="M30 18C20 2 4 2 6 14c1 7 14 6 24 4z" fill="var(--rib)" stroke="rgba(0,0,0,.18)" stroke-width="1.5"/><path d="M30 18C40 2 56 2 54 14c-1 7-14 6-24 4z" fill="var(--rib)" stroke="rgba(0,0,0,.18)" stroke-width="1.5"/><circle cx="30" cy="18" r="5" fill="var(--rib)" stroke="rgba(0,0,0,.22)" stroke-width="1.5"/></svg>';
+const ov=$('#ov'),card=$('#card');
+function render(){renderBoard();renderSide();$('#endBtn').disabled=S.over||!S.started;}
+function renderBoard(){
+  let h=CATS.map((c,i)=>`<div class="cathead" style="--cat:${c.color};--r:${ROT[i*2]*.6}deg">${c.name}</div>`).join('');
+  VALUES.forEach((v,r)=>CATS.forEach((c,ci)=>{
+    const t=S.tiles[ci][r],rot=ROT[(ci*3+r*7)%ROT.length];
+    if(t.played){const tm=t.by!=null?S.teams[t.by]:null;
+      h+=`<div class="tile done" aria-label="${c.name} ${v}, opened"><span>${v}</span>${tm?`<span class="to" style="--tc:${tm.color}">${solo()?'Got it':'To: '+esc(short(tm.name))}</span>`:`<span class="to none">${solo()?'Missed':'Nobody'}</span>`}</div>`;}
+    else h+=`<button class="tile" style="--cat:${c.color};--rib:${c.rib};--r:${rot}deg" data-c="${ci}" data-r="${r}" aria-label="${c.name} for ${v} points">${BOW}<span class="tg">${v}</span></button>`;
+  }));
+  $('#board').innerHTML=h;
+}
+
+/* ---------- tree lot scoreboard ---------- */
+const ORN_SPOTS=[[50,20],[43,34],[58,36],[50,46],[36,52],[64,54],[46,62],[28,72],[56,70],[72,74],[40,80],[22,88],[62,84],[80,90],[48,90],[34,66]];
+const GIFT_ICON=c=>`<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="7" width="16" height="11" rx="2" fill="${c}"/><rect x="1" y="5" width="18" height="4" rx="1.5" fill="${c}"/><rect x="9" y="5" width="2.4" height="13" fill="#F2C552"/><path d="M10 5C7 1 3 2 5 5zM10 5c3-4 7-3 5 0z" fill="#F2C552"/></svg>`;
+let lotN=0;
+function buildLot(){
+  const lot=$('#lot');lotN=S.teams.length;
+  lot.style.gridTemplateColumns=`repeat(${lotN},minmax(0,1fr))`;
+  lot.innerHTML=S.teams.map((t,i)=>`<div class="plot" id="plot${i}" style="--tc:${t.color}">
+    <div class="stage"><div class="treebox" id="tb${i}"><div class="tree"></div><div class="trunk"></div><div class="decor" id="dec${i}"></div><div id="star${i}"></div></div></div>
+    <div class="ground"></div>
+    <div class="ptag"><span class="pn">${esc(solo()?t.name:short(t.name))}</span><span class="ps" id="ps${i}">0</span><span class="bulbs" id="bl${i}"></span>
+    ${solo()?'':`<span class="adj"><button data-adj="${i}" data-v="-100" aria-label="Take 100 points from ${esc(t.name)}">−100</button><button data-adj="${i}" data-v="100" aria-label="Give 100 points to ${esc(t.name)}">+100</button></span>`}</div></div>`).join('');
+}
+function renderSide(){
+  if(lotN!==S.teams.length||!$('#plot0'))buildLot();
+  const tm=S.teams[S.cur];
+  const turn=$('#turn');turn.style.setProperty('--tc',tm.color);
+  turn.innerHTML=S.over?`<small>Game over</small><b style="color:var(--berry)">Final scores</b>`:solo()?`<small>Your pick</small><b>Open any present</b>`:`<small>Picking now</small><b>${esc(tm.name)}</b>`;
+  const scores=S.teams.map(t=>t.score),top=Math.max(...scores);
+  const scale=Math.max(1500,top*1.12);
+  S.teams.forEach((t,i)=>{
+    const ratio=Math.max(0,t.score)/scale;
+    $('#tb'+i).style.height=(16+80*ratio)+'%';
+    const n=Math.min(t.right,ORN_SPOTS.length),dec=$('#dec'+i);
+    if(dec.childElementCount!==n)dec.innerHTML=ORN_SPOTS.slice(0,n).map(([x,y],k)=>`<span class="orn" style="left:${x}%;top:${y*.91}%;--oc:${k%3===2?'#F2C552':k%3===1?'#F8F6F0':t.color};${k<dec.childElementCount?'animation:none':''}"></span>`).join('');
+    $('#star'+i).innerHTML=(t.score>0&&t.score===top&&!solo())||(solo()&&t.score>0)?'<svg class="star" viewBox="0 0 40 40" aria-label="Leader"><path d="M20 2l5.3 11.6 12.7 1.4-9.4 8.6 2.6 12.5L20 29.8 8.8 36.1l2.6-12.5L2 15l12.7-1.4z" fill="#F2C552" stroke="#B9841A" stroke-width="2"/></svg>':'';
+    $('#plot'+i).classList.toggle('now',i===S.cur&&!S.over&&!solo());
+    $('#plot'+i).classList.toggle('lit',t.streak>=3);
+    $('#ps'+i).textContent=t.score;
+    const prog=t.streak===0?0:(t.streak%3===0?3:t.streak%3);
+    $('#bl'+i).innerHTML=[0,1,2].map(k=>`<span class="bulb${k<prog?' on':''}" style="--bc:${['#E0414F','#F2C552','#3F9B5F'][k]}"></span>`).join('')+`<span class="${prog===3?'':'gift-dim'}">${GIFT_ICON(t.color)}</span>`;
+    $('#bl'+i).title=`${t.streak} in a row`;
+  });
+  floats.forEach(f=>{const st=document.querySelector('#plot'+f.i+' .stage');if(!st)return;const e=document.createElement('span');e.className='float '+(f.d>0?'up':'dn');e.textContent=(f.d>0?'+':'−')+Math.abs(f.d);st.appendChild(e);setTimeout(()=>e.remove(),1900);});
+  floats=[];
+  $('#tally').innerHTML=S.over?'':`<span>${tilesLeft()} of 25 presents left</span><span>3 in a row = a present</span>`;
+}
+$('#board').addEventListener('click',e=>{const b=e.target.closest('button.tile');if(!b||S.over)return;openTile(+b.dataset.c,+b.dataset.r);});
+$('#lot').addEventListener('click',e=>{const b=e.target.closest('[data-adj]');if(!b)return;addScore(+b.dataset.adj,+b.dataset.v);save();renderSide();});
+
+/* ---------- overlay ---------- */
+function showCard(html,cls=''){card.className='card '+cls;card.innerHTML=html;ov.hidden=false;ov.scrollTop=0;}
+function hideCard(){ov.hidden=true;card.innerHTML='';}
+
+/* ---------- question flow ---------- */
+function openTile(ci,r){
+  sfx('pick');S.started=true;
+  const t=S.tiles[ci][r];
+  Q={ci,r,q:makeQuestion(CATS[ci].id,VALUES[r]),value:VALUES[r]*(t.dbl?2:1),opener:S.cur,team:S.cur,tried:[S.cur],wrongOpts:[],state:'ask',winner:null,gift:false,placed:new Set(),val:'',dirSel:null};
+  if(t.dbl){
+    sfx('double');burst(70,['#F2C552','#FFFFFF']);
+    showCard(`<div class="pad center"><p class="big">Double<br>the joy!</p><p>${solo()?'This present':'<b>'+esc(S.teams[S.cur].name)+'</b>, this present'} is worth <b>${Q.value}</b> points.</p><div class="row"><button class="btn red" id="goQ">Open it</button></div></div>`,'narrow');
+    $('#goQ').onclick=renderQ;$('#goQ').focus();
+  } else renderQ();
+}
+
+function renderQ(){
+  const q=Q.q,c=CATS[Q.ci],tm=S.teams[Q.team],steal=Q.tried.length>1;
+  const two=q.type!=='mc'||!!q.fig;
+  showCard(`
+  <div class="qhead" style="--cat:${c.color}">
+    <div class="qcat"><span>${c.name}</span><span class="qval">${Q.value}</span></div>
+    ${tm.streak>=1?`<span class="qstreak">${tm.streak} in a row</span>`:''}
+    ${solo()?'':`<div class="qteam"><i style="background:${tm.color}"></i>${steal?'Steal: ':''}${esc(tm.name)}</div>`}
+    <div class="qtimer" id="qtimer" hidden></div>
+  </div>
+  <div class="qbody${two?' two':''}">
+    <div class="qmain">
+      <p class="prompt">${esc(q.prompt)}</p>
+      ${steal?`<p class="hint">A missed steal costs ${STEAL_MISS} points.</p>`:''}
+      ${q.motion?`<p class="badge">Moving ${ARROW[q.motion]} ${q.motion}</p>`:''}
+      ${q.formula?`<p class="formula">${esc(q.formula)}</p>`:''}
+      ${q.type==='fbd'?'<div class="fig" id="stage"></div>':(q.fig?`<div class="fig">${q.fig}</div>`:'')}
+    </div>
+    <div class="qans" id="qans"></div>
+  </div>
+  <div class="qfoot" id="qfoot" hidden></div>`,'qcard');
+  const A=$('#qans');
+  if(q.type==='mc'||q.type==='pics'){
+    A.innerHTML=`<div class="opts${q.type==='pics'?' pics':''}${!two&&q.opts.length===4?' grid2':''}">${q.opts.map((o,i)=>`<button class="opt${q.type==='pics'?' pic':''}${Q.wrongOpts.includes(i)?' wrong':''}" data-i="${i}" ${Q.wrongOpts.includes(i)?'disabled':''}><span class="key">${'ABCDE'[i]}</span><span class="otext">${q.type==='pics'?o:esc(o)}</span></button>`).join('')}</div>`;
+    A.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(Q.state!=='ask')return;const i=+b.dataset.i;
+      if(i===q.ans){b.classList.add('correct');judge(true);}else{b.classList.add('wrong');Q.wrongOpts.push(i);judge(false);}});
+  }
+  if(q.type==='num'){
+    Q.val='';Q.dirSel=null;
+    const dirs=q.dir?(q.dirs||['left','right','up','down']):[];
+    A.innerHTML=`<div class="numpad">
+      <div class="readout"><span class="rdir" id="rdir"></span><span class="rd empty" id="rd">0</span><span class="unit">${q.unit}</span></div>
+      ${q.dir?`<div class="dirs">${dirs.map(d=>`<button class="dchip" data-d="${d}" aria-pressed="false" style="grid-column:span ${4/dirs.length}"><span class="ar">${ARROW[d]}</span>${cap(d)}</button>`).join('')}<button class="dchip wide" data-d="none" aria-pressed="false">Balanced (0 N)</button></div>`:''}
+      <div class="keys">${['7','8','9','4','5','6','1','2','3','.','0','⌫'].map(k=>`<button class="keyb" data-k="${k}" aria-label="${k==='⌫'?'Delete':k}">${k}</button>`).join('')}</div>
+      <button class="btn go" id="submit" disabled>Lock it in</button>
+      <p class="hint">${q.dir?'Type the size, then tap the direction. ':''}Decimals are fine.</p></div>`;
+    A.querySelectorAll('.keyb').forEach(b=>b.onclick=()=>numKey(b.dataset.k));
+    A.querySelectorAll('.dchip').forEach(b=>b.onclick=()=>{if(Q.state!=='ask')return;Q.dirSel=b.dataset.d;if(Q.dirSel==='none')Q.val='0';numDraw();});
+    $('#submit').onclick=numSubmit;
+  }
+  if(q.type==='fbd'){
+    Q.placed=new Set();
+    A.innerHTML=`<p class="hint" style="margin-bottom:8px">Tap an arrow to add that force in that direction. Tap again to remove it.</p>
+      <div class="pal">${FORDER.map(k=>`<div class="frow"><span class="fname"><b>F<sub>${FK[k].sub}</sub></b>${FK[k].name}</span><div class="dpad">${['up','down','left','right'].map(d=>`<button class="dbtn" data-k="${k}" data-d="${d}" aria-pressed="false" aria-label="${FK[k].name} ${d}">${ARROW[d]}</button>`).join('')}</div></div>`).join('')}</div>
+      <div class="fbtns"><button class="btn alt" id="clr">Clear</button><button class="btn go" id="submit">Check my diagram</button></div>`;
+    A.querySelectorAll('.dbtn').forEach(b=>b.onclick=()=>{if(Q.state!=='ask')return;const key=b.dataset.k+':'+b.dataset.d;
+      if(Q.placed.has(key))Q.placed.delete(key);else Q.placed.add(key);sfx('pick');fbdDraw();});
+    $('#clr').onclick=()=>{if(Q.state!=='ask')return;Q.placed.clear();fbdDraw();};
+    $('#submit').onclick=()=>{if(Q.state!=='ask')return;const want=new Set(q.ans.map(x=>x.k+':'+x.d));
+      judge(want.size===Q.placed.size&&[...want].every(k=>Q.placed.has(k)));};
+    fbdDraw();
+  }
+  startTimer();
+}
+
+function numKey(k){
+  if(!Q||Q.state!=='ask'||Q.q.type!=='num')return;
+  if(k==='⌫')Q.val=Q.val.slice(0,-1);
+  else if(k==='.'){if(!Q.val.includes('.'))Q.val=(Q.val||'0')+'.';}
+  else if(Q.val.length<7)Q.val=(Q.val==='0'?'':Q.val)+k;
+  if(Q.dirSel==='none'&&parseFloat(Q.val)!==0)Q.dirSel=null;
+  numDraw();
+}
+function numDraw(){
+  const rd=$('#rd');rd.textContent=Q.val||'0';rd.classList.toggle('empty',!Q.val);
+  $('#rdir').textContent=Q.dirSel&&Q.dirSel!=='none'?ARROW[Q.dirSel]+' '+Q.dirSel:(Q.dirSel==='none'?'balanced':'');
+  document.querySelectorAll('.dchip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.d===Q.dirSel)));
+  $('#submit').disabled=!(Q.val!==''&&(!Q.q.dir||Q.dirSel));
+}
+function numSubmit(){
+  if(Q.state!=='ask')return;const q=Q.q,v=parseFloat(Q.val);
+  const tol=Math.max(0.011*Math.abs(q.ans),q.unit===''?0.006:0.051);
+  const okMag=Math.abs(v-q.ans)<=tol;
+  const okDir=!q.dir||(q.ans===0?(Q.dirSel==='none'||v===0):Q.dirSel===q.ansDir);
+  judge(okMag&&okDir);
+}
+function fbdDraw(){
+  $('#stage').innerHTML=fbdSVG([...Q.placed].map(s=>{const[k,d]=s.split(':');return F(k,d);}),{scene:Q.q.scene,obj:Q.q.obj,fixed:true});
+  document.querySelectorAll('.dbtn').forEach(b=>b.setAttribute('aria-pressed',String(Q.placed.has(b.dataset.k+':'+b.dataset.d))));
+}
+document.addEventListener('keydown',e=>{
+  if(!Q||ov.hidden||Q.state!=='ask'||Q.q.type!=='num')return;
+  if(/^[0-9.]$/.test(e.key))numKey(e.key);else if(e.key==='Backspace')numKey('⌫');else if(e.key==='Enter'&&!$('#submit').disabled)numSubmit();
+});
+
+/* timer */
+let tid=0;
+function stopTimer(){clearInterval(tid);tid=0;}
+function startTimer(){
+  stopTimer();const T=S.settings.timer,el=$('#qtimer');if(!T||!el)return;
+  el.hidden=false;Q.tLeft=T;drawTimer();
+  tid=setInterval(()=>{if(!Q){stopTimer();return;}Q.tLeft--;drawTimer();if(Q.tLeft<=5&&Q.tLeft>0)sfx('tick');
+    if(Q.tLeft<=0){stopTimer();if(Q.state==='ask')judge(false,'Time’s up!');}},1000);
+}
+function drawTimer(){
+  const el=$('#qtimer');if(!el)return;const T=S.settings.timer,fr=Math.max(0,Q.tLeft)/T,C=2*Math.PI*24;
+  el.classList.toggle('low',Q.tLeft<=5);
+  el.innerHTML=`<svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="24" fill="rgba(0,0,0,.18)" stroke="rgba(255,255,255,.3)" stroke-width="6"/><circle cx="29" cy="29" r="24" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-fr)}"/></svg><span class="tn">${Math.max(0,Q.tLeft)}</span>`;
+}
+
+function lockAnswers(){document.querySelectorAll('#qans button').forEach(b=>b.disabled=true);}
+function answerText(q){
+  if(q.type==='mc')return q.opts[q.ans];
+  if(q.type==='pics')return 'Diagram '+'ABCD'[q.ans];
+  if(q.type==='num')return q.ans===0&&q.dir?'0 N (balanced)':`${fmt(q.ans)}${q.unit?' '+q.unit:''}${q.dir&&q.ans!==0?' '+q.ansDir:''}`;
+  return q.ans.map(x=>FK[x.k].name+' '+ARROW[x.d]).join(', ');
+}
+function foot(cls,html){const f=$('#qfoot');f.hidden=false;f.className='qfoot '+cls;f.innerHTML=html;setTimeout(()=>f.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'}),30);}
+
+function judge(ok,msg){
+  Q.state='judged';stopTimer();lockAnswers();
+  const ti=Q.team,tm=S.teams[ti],steal=Q.tried.length>1;tm.tries++;
+  if(ok){
+    tm.right++;tm.streak++;tm.best=Math.max(tm.best,tm.streak);Q.winner=ti;
+    const bonus=tm.streak>=2?STREAK_BONUS:0;
+    addScore(ti,Q.value+bonus);
+    Q.gift=tm.streak%3===0;
+    sfx('good');burst(90,[tm.color,...FESTIVE]);
+    if(Q.q.type==='fbd')showFbdResult();
+    const streakLine=Q.gift?`<span class="bonus">${tm.streak} in a row! +${bonus} streak bonus, and you earned a present.</span>`:bonus?`<span class="bonus">${tm.streak} in a row: +${bonus} streak bonus</span>`:'';
+    foot('good',`<div class="fbtext"><h3>Correct! +${Q.value}${solo()?'':' for '+esc(tm.name)}</h3>${streakLine}${Q.q.type==='num'?`<p><b>Answer:</b> ${esc(answerText(Q.q))}</p>`:''}<p>${esc(Q.q.why)}</p></div><div class="fbact"><button class="btn ${Q.gift?'red':''}" id="back">${Q.gift?'Unwrap the present':'Back to the board'}</button></div>`);
+    $('#back').onclick=closeQ;save();renderSide();return;
+  }
+  const lost=tm.streak;tm.streak=0;
+  let pen=0;
+  if(steal)pen=STEAL_MISS;else if(S.settings.penalty)pen=Q.value;
+  addScore(ti,-pen);
+  sfx('bad');
+  const head=`${msg||'Not quite!'}${pen?` −${pen}`:''}`;
+  const note=(steal?`<p>A missed steal costs ${STEAL_MISS} points.</p>`:'')+(lost>=2?`<p>That ends a ${lost}-answer streak.</p>`:'');
+  const left=S.teams.map((_,i)=>i).filter(i=>!Q.tried.includes(i));
+  if(left.length){
+    foot('bad',`<div class="fbtext"><h3>${head}</h3>${lost>=2?`<p>That ends a ${lost}-answer streak.</p>`:''}<p>Another team can steal it, but a wrong steal costs ${STEAL_MISS} points. Who’s trying?</p></div>
+      <div class="fbact">${left.map(i=>`<button class="btn team" style="--tc:${S.teams[i].color}" data-steal="${i}">${esc(S.teams[i].name)}</button>`).join('')}<button class="btn alt" id="reveal">Show the answer</button></div>`);
+    document.querySelectorAll('[data-steal]').forEach(b=>b.onclick=()=>{const i=+b.dataset.steal;Q.team=i;Q.tried.push(i);Q.state='ask';renderQ();});
+    $('#reveal').onclick=()=>reveal(head,note);
+  } else reveal(head,note);
+  save();renderSide();
+}
+function reveal(head,note=''){
+  Q.state='revealed';const q=Q.q;
+  if(q.type==='mc'||q.type==='pics'){const b=document.querySelector(`.opt[data-i="${q.ans}"]`);if(b)b.classList.add('correct');}
+  if(q.type==='fbd')showFbdResult();
+  foot('bad',`<div class="fbtext"><h3>${head}</h3>${note}<p><b>Answer:</b> ${esc(answerText(q))}</p><p>${esc(q.why)}</p></div><div class="fbact"><button class="btn" id="back">Back to the board</button></div>`);
+  $('#back').onclick=closeQ;
+}
+function showFbdResult(){
+  const q=Q.q,want=q.ans.map(x=>x.k+':'+x.d);
+  const forces=q.ans.map(x=>F(x.k,x.d,null,null,Q.placed.has(x.k+':'+x.d)?'ok':'miss'));
+  const extras=[...Q.placed].filter(k=>!want.includes(k));
+  const st=$('#stage');st.innerHTML=fbdSVG(forces,{scene:q.scene,obj:q.obj,fixed:true});
+  const lg=document.createElement('p');lg.className='legendfbd';
+  lg.innerHTML=`<span><b>Green</b> = you drew it</span>${forces.some(f=>f.cls==='miss')?'<span><em>Dashed gold</em> = missed</span>':''}${extras.length?`<span>Doesn’t belong: ${extras.map(k=>{const[a,d]=k.split(':');return esc(FK[a].name)+' '+ARROW[d];}).join(', ')}</span>`:''}`;
+  st.after(lg);
+}
+function closeQ(){
+  stopTimer();
+  const giftTeam=Q.gift?Q.winner:null;
+  const t=S.tiles[Q.ci][Q.r];t.played=true;t.by=Q.winner;
+  S.stats[Q.ci].asked++;if(Q.winner!=null)S.stats[Q.ci].right++;
+  S.cur=(Q.opener+1)%S.teams.length;Q=null;save();render();
+  if(giftTeam!=null)presentCard(giftTeam);
+  else{hideCard();afterTile();}
+}
+function afterTile(){if(allPlayed())setTimeout(results,300);}
+
+/* ---------- streak present ---------- */
+const GIFT_SVG=c=>`<svg class="giftsvg" viewBox="0 0 120 120" aria-hidden="true"><rect x="14" y="48" width="92" height="64" rx="6" fill="${c}"/><rect x="8" y="34" width="104" height="20" rx="5" fill="${c}" stroke="rgba(0,0,0,.15)" stroke-width="2"/><rect x="52" y="34" width="16" height="78" fill="#F2C552"/><path d="M60 34C46 10 22 14 30 30c4 7 20 6 30 4zM60 34c14-24 38-20 30-4-4 7-20 6-30 4z" fill="#F2C552" stroke="#B9841A" stroke-width="2"/><circle cx="60" cy="33" r="6" fill="#F2C552" stroke="#B9841A" stroke-width="2"/></svg>`;
+function presentCard(i){
+  const t=S.teams[i];t.gifts++;
+  sfx('gift');
+  showCard(`<div class="pad center"><p class="big">${t.gifts>1?'Another present!':'A present!'}</p>
+    <p><b>${esc(t.name)}</b> got ${t.streak} in a row. Tap to see what’s inside.</p>
+    <button class="btn alt" id="unwrap" style="background:transparent;box-shadow:none;min-height:0;padding:0" aria-label="Unwrap the present">${GIFT_SVG(t.color)}</button>
+    <div id="prize"></div></div>`,'narrow');
+  $('#unwrap').onclick=()=>{
+    const others=S.teams.map((_,k)=>k).filter(k=>k!==i);
+    const pool=[{t:'Candy cane stash',d:100},{t:'Hot cocoa',d:150},{t:'Golden star',d:200},{t:'Hot cocoa',d:150}];
+    if(others.length)pool.push({t:'Snowball!',snow:true},{t:'Snowball!',snow:true});
+    const g=pick(pool);
+    $('#unwrap').remove();
+    sfx('good');burst(120,[t.color,...FESTIVE]);
+    if(!g.snow){
+      addScore(i,g.d);save();renderSide();
+      $('#prize').innerHTML=`<span class="prize">${g.t}: +${g.d}</span><div class="row"><button class="btn" id="pdone">Back to the board</button></div>`;
+    } else {
+      $('#prize').innerHTML=`<span class="prize" style="color:var(--c-net)">Snowball!</span><p>Throw a snowball at another team. They lose 100 points and you gain 100.</p><div class="row">${others.map(k=>`<button class="btn team" style="--tc:${S.teams[k].color}" data-hit="${k}">${esc(S.teams[k].name)}</button>`).join('')}</div>`;
+      document.querySelectorAll('[data-hit]').forEach(b=>b.onclick=()=>{const k=+b.dataset.hit;addScore(k,-100);addScore(i,100);sfx('snow');save();renderSide();
+        $('#prize').innerHTML=`<span class="prize" style="color:var(--c-net)">Splat! ${esc(short(S.teams[k].name))} −100</span><div class="row"><button class="btn" id="pdone">Back to the board</button></div>`;
+        $('#pdone').onclick=()=>{hideCard();afterTile();};});
+      return;
+    }
+    $('#pdone').onclick=()=>{hideCard();afterTile();};
+  };
+}
+
+/* ---------- screens ---------- */
+function setupCard(){
+  const live=S&&S.started&&!S.over;
+  const seg=(id,opts,cur)=>`<div class="seg" id="${id}">${opts.map(([v,l])=>`<button data-v="${v}" aria-pressed="${String(v)===String(cur)}">${l}</button>`).join('')}</div>`;
+  showCard(`<div class="pad setup">
+    <h2>Force Face-Off</h2>
+    <p class="lede">Open a present, answer the question inside, and grow your team’s tree. Miss one and another team can steal it. Get three in a row and you earn a present of your own.</p>
+    <div class="lbl">Who’s playing?</div>
+    ${seg('modeSeg',[[1,'Solo'],[2,'2 teams'],[3,'3 teams'],[4,'4 teams']],cfg.mode)}
+    <div class="lbl" id="namesLbl">Team names</div>
+    <div class="names" id="names"></div>
+    <div class="setgrid">
+      <div><div class="lbl">Timer per question</div>${seg('timerSeg',[[0,'Off'],[30,'30 s'],[60,'60 s'],[90,'90 s']],cfg.timer)}</div>
+      <div><div class="lbl">Gravity (g)</div>${seg('gSeg',[[9.8,'9.8 N/kg'],[10,'10 N/kg']],cfg.g)}</div>
+      <div><div class="lbl">First-try wrong answers</div>${seg('penSeg',[['false','No penalty'],['true','Lose points']],cfg.penalty)}</div>
+      <div><div class="lbl">Double-points presents</div>${seg('dblSeg',[['true','On'],['false','Off']],cfg.doubles)}</div>
+    </div>
+    <div class="row">
+      <button class="btn alt" id="howBtn">How to play</button>
+      ${live?'<button class="btn alt" id="resumeBtn">Back to game</button>':''}
+      <button class="btn red" id="startBtn">${live?'Start a new game':'Start game'}</button>
+    </div></div>`,'narrow');
+  const drawNames=()=>{
+    $('#namesLbl').textContent=cfg.mode===1?'Player name':'Team names';
+    $('#names').innerHTML=Array.from({length:cfg.mode},(_,i)=>`<label><i style="background:${TEAM_COLORS[i]}"></i><input id="name${i}" maxlength="22" value="${esc(cfg.mode===1&&(cfg.names[0]||'')===TEAM_DEFAULT[0]?'Player':cfg.names[i]||TEAM_DEFAULT[i])}" aria-label="Name for ${cfg.mode===1?'player':'team '+(i+1)}"></label>`).join('');
+    document.querySelectorAll('#names input').forEach((inp,i)=>inp.oninput=()=>{cfg.names[i]=inp.value;});
+  };
+  drawNames();
+  const bindSeg=(id,fn)=>$('#'+id).querySelectorAll('button').forEach(b=>b.onclick=()=>{$('#'+id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));fn(b.dataset.v);});
+  bindSeg('modeSeg',v=>{cfg.mode=+v;drawNames();});
+  bindSeg('timerSeg',v=>cfg.timer=+v);
+  bindSeg('gSeg',v=>cfg.g=+v);
+  bindSeg('penSeg',v=>cfg.penalty=v==='true');
+  bindSeg('dblSeg',v=>cfg.doubles=v==='true');
+  $('#howBtn').onclick=()=>rulesCard(true);
+  if(live)$('#resumeBtn').onclick=hideCard;
+  $('#startBtn').onclick=()=>{if(cfg.mode===1&&!(cfg.names[0]||'').trim())cfg.names[0]='Player';S=freshState(cfg);lotN=0;save();render();hideCard();};
+}
+function rulesCard(fromSetup){
+  showCard(`<div class="pad setup">
+    <h2 style="font-size:clamp(30px,3.6vw,48px)">How to play</h2>
+    <ol class="steps">
+      <li>The team on the gift tag picks any present. Bigger numbers hide harder questions.</li>
+      <li>Answer right and the points go on your tree. The more points, the taller it grows, and every right answer hangs an ornament. The leader gets the star.</li>
+      <li>Answer wrong and any other team can <b>steal</b>. A wrong steal costs ${STEAL_MISS} points, so only steal if you’re sure.</li>
+      <li><b>Streaks:</b> your 2nd right answer in a row and every one after it earns +${STREAK_BONUS}. Every 3rd in a row unwraps a present: bonus points, or a snowball that takes 100 points from another team. A wrong answer (or a missed steal) puts out your lights.</li>
+      <li>Two presents are worth double. When the board is empty, the tallest tree wins.</li>
+    </ol>
+    <div class="cats">${CATS.map(c=>`<div style="--cat:${c.color}"><b>${c.name}</b>${c.desc}</div>`).join('')}</div>
+    <p class="hint">Teacher tools: the −100 / +100 buttons under each tree fix any scoring call. The game saves itself in this browser if the page reloads.</p>
+    <div class="row"><button class="btn red" id="okBtn">Got it</button></div></div>`,'narrow');
+  $('#okBtn').onclick=()=>fromSetup?setupCard():hideCard();
+}
+function confirmEnd(){
+  showCard(`<div class="pad setup"><h2 style="font-size:clamp(28px,3.4vw,44px)">End the game now?</h2>
+    <p class="lede">${tilesLeft()} presents are still under the tree. Ending now goes straight to the final scores.</p>
+    <div class="row"><button class="btn alt" id="keep">Keep playing</button><button class="btn red" id="endNow">See final scores</button></div></div>`,'narrow');
+  $('#keep').onclick=hideCard;$('#endNow').onclick=results;
+}
+function results(){
+  S.over=true;save();render();sfx('win');
+  const ranked=S.teams.map((t,i)=>Object.assign({i},t)).sort((a,b)=>b.score-a.score);
+  const top=ranked[0].score,winners=ranked.filter(t=>t.score===top);
+  burst(170,winners.map(w=>w.color).concat(FESTIVE));
+  let worst=-1,wr=2;S.stats.forEach((s,i)=>{if(s.asked>0){const r=s.right/s.asked;if(r<wr){wr=r;worst=i;}}});
+  if(wr>=.8)worst=-1;
+  const table=`<div class="tablewrap"><table class="stats"><thead><tr><th>Category</th><th style="text-align:right">${solo()?'Correct':'Answered right'}</th></tr></thead><tbody>${CATS.map((c,i)=>`<tr><td><span class="sw" style="background:${c.color}"></span>${c.name}${i===worst?'<span class="flag">Review this one</span>':''}</td><td class="n">${S.stats[i].asked?`${S.stats[i].right} of ${S.stats[i].asked}`:'not played'}</td></tr>`).join('')}</tbody></table></div>`;
+  let head;
+  if(solo()){
+    const t=S.teams[0];let best=0;try{best=+localStorage.getItem(SAVE+'-best')||0;}catch(e){}
+    const isBest=t.score>best;if(isBest){try{localStorage.setItem(SAVE+'-best',String(t.score));}catch(e){}}
+    head=`<h2>${t.score} points</h2><p class="lede">${t.right} of ${S.stats.reduce((a,s)=>a+s.asked,0)} right. Longest streak: ${t.best}. ${isBest?'That’s a new best score!':`Best score: ${best}.`}</p>`;
+  } else {
+    head=`<h2>${winners.length>1?'It’s a tie!':esc(winners[0].name)+' wins!'}</h2>
+    <ol class="podium">${ranked.map(t=>`<li class="${t.score===top?'win':''}" style="--tc:${t.color}"><span class="pl">${ranked.findIndex(x=>x.score===t.score)+1}</span><span class="pn">${esc(t.name)} <span class="hint" style="display:inline">· best streak ${t.best}${t.gifts?` · ${t.gifts} present${t.gifts>1?'s':''}`:''}</span></span><span class="ps">${t.score}</span></li>`).join('')}</ol>`;
+  }
+  showCard(`<div class="pad setup">${head}<div class="lbl">How the ${solo()?'categories went':'class did'}</div>${table}
+    <div class="row"><button class="btn alt" id="setupB">Change teams</button><button class="btn red" id="again">Play again</button></div></div>`,'narrow');
+  $('#setupB').onclick=setupCard;
+  $('#again').onclick=()=>{cfg.names=S.teams.map(t=>t.name);S=freshState(Object.assign({},cfg,{mode:S.teams.length}));lotN=0;save();render();hideCard();};
+}
+
+/* ---------- header ---------- */
+$('#rulesBtn').onclick=()=>{if(Q)return;rulesCard(false);};
+$('#newBtn').onclick=()=>{if(Q)return;setupCard();};
+$('#endBtn').onclick=()=>{if(Q||S.over)return;confirmEnd();};
+$('#soundBtn').onclick=e=>{sound=!sound;e.currentTarget.setAttribute('aria-pressed',String(sound));e.currentTarget.textContent=sound?'Sound on':'Sound off';};
+
+/* ---------- boot ---------- */
+function boot(data){
+  let saved=data&&data.S;
+  if(!saved){try{saved=JSON.parse(localStorage.getItem(SAVE));}catch(e){}}
+  if(saved&&saved.teams&&saved.tiles&&saved.tiles.length===5){S=saved;S.used=S.used||{};S.teams.forEach(t=>{t.best=t.best||0;t.gifts=t.gifts||0;});}
+  else S=freshState(cfg);
+  render();
+  if(!S.started||S.over)setupCard();
+}
+try{window.claude?.hot?.snapshot?.(()=>({S}));}catch(e){}
+if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data??{});
+})();
+</script>
+
+</body>
+</html>
