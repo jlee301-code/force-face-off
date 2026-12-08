@@ -9,7 +9,7 @@
 :root{
   --pine:#163B2D; --pine-2:#1E4A39; --pine-3:#285A46; --snow:#F8F6F0; --snow-2:#C8D9CE; --shadow:rgba(5,20,14,.45);
   --paper:#FFFDF8; --paper-2:#F3EDE2; --paper-3:#E7DECF; --ink:#2B2522; --ink-2:#6A5E55; --frost:#ECF3F5;
-  --c-id:#C8323C; --c-fr:#DFA021; --c-fbd:#3F9B5F; --c-net:#3E8FD6; --c-dd:#8B4FA5;
+  --c-id:#C8323C; --c-fr:#DFA021; --c-fbd:#3F9B5F; --c-net:#3E8FD6; --c-dd:#8B4FA5; --c-n1:#17857F;
   --gold:#F2C552; --berry:#B3202B;
   --good:#1D8548; --good-bg:#E1F3E7; --bad:#C2303B; --bad-bg:#FBE3E2;
   --display:"Shantell Sans","Comic Sans MS",Verdana,sans-serif;
@@ -39,7 +39,7 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
 
 .main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,24vw,380px);gap:clamp(12px,1.6vw,24px)}
 .boardwrap{min-height:0;min-width:0}
-.board{height:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:auto repeat(5,minmax(52px,1fr));gap:clamp(8px,1vw,16px)}
+.board{height:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:auto repeat(5,minmax(52px,1fr));gap:clamp(8px,1vw,16px)}
 
 /* category labels: paper strips taped to the board */
 .cathead{position:relative;background:var(--paper);color:var(--cat);border-radius:4px;padding:12px 6px 10px;display:grid;place-items:center;text-align:center;
@@ -316,7 +316,8 @@ const CATS=[
   {id:'fr', name:'Friction Lab', color:'var(--c-fr)', hex:'#DFA021', rib:'#B3202B', desc:'Static vs. kinetic friction, when things start to slide, and what friction does to the net force.'},
   {id:'fbd',name:'Build the FBD', color:'var(--c-fbd)', hex:'#3F9B5F', rib:'#F8F6F0', desc:'Tap arrows to draw every force acting on the object.'},
   {id:'net',name:'Net Force', color:'var(--c-net)', hex:'#3E8FD6', rib:'#F8F6F0', desc:'Add and subtract forces. Type the size and pick the direction.'},
-  {id:'dd', name:'Diagram Detective', color:'var(--c-dd)', hex:'#8B4FA5', rib:'var(--gold)', desc:'Read a free body diagram and predict what happens.'}
+  {id:'dd', name:'Diagram Detective', color:'var(--c-dd)', hex:'#8B4FA5', rib:'var(--gold)', desc:'Read a free body diagram and predict what happens.'},
+  {id:'n1', name:'Newton’s 1st Law', color:'var(--c-n1)', hex:'#17857F', rib:'var(--gold)', desc:'Inertia, mass, and what balanced and unbalanced forces do to motion.'}
 ];
 const TEAM_COLORS=['#E0414F','#E3A51C','#3E9BE0','#A465CC'];
 const TEAM_DEFAULT=['Team Dasher','Team Comet','Team Blitzen','Team Vixen'];
@@ -385,11 +386,14 @@ const SCN=[
  {v:1,obj:'Stocking',scene:'ceiling',text:'A stocking hangs still from a hook by a loop of string.',f:[F('g','down'),F('T','up')],why:'Gravity pulls the stocking down and the string pulls it up with tension. Those are the only two forces.'},
  {v:1,obj:'Snowman',scene:'floor',text:'A snowman stands on flat ground.',f:[F('g','down'),F('N','up')],why:'Gravity pulls down and the ground pushes up with a normal force. Nothing pushes sideways, so there’s no friction.'},
  {v:1,obj:'House',scene:'floor',text:'A gingerbread house sits on a kitchen counter.',f:[F('g','down'),F('N','up')],why:'Gravity down, normal force from the counter up. That’s all.'},
+ {v:1,obj:'Wreath',scene:'ceiling',text:'A wreath hangs still from a nail by a ribbon.',f:[F('g','down'),F('T','up')],why:'Gravity pulls the wreath down and the ribbon pulls it up with tension. Nothing is under it, so there’s no normal force.'},
+ {v:1,obj:'Mug',scene:'floor',text:'A mug of hot cocoa sits on a table.',f:[F('g','down'),F('N','up')],why:'Gravity pulls the mug down and the table pushes up with a normal force. Nothing pushes it sideways, so there’s no friction.'},
  {v:2,obj:'Sack',scene:'ceiling',text:'A rope pulls a sack of toys up a chimney at a constant speed.',f:[F('g','down'),F('T','up')],why:'Gravity pulls down and the rope pulls up with tension. Constant speed means those two are balanced.'},
  {v:2,obj:'Sack',scene:'ceiling',text:'A rope lowers a sack of toys DOWN a chimney at a constant speed.',f:[F('g','down'),F('T','up')],why:'Even while it moves down, the rope still pulls UP. Ropes can only pull. Constant speed means tension and gravity are balanced.'},
  {v:2,obj:'Sleigh',scene:'floor',text:'A sleigh is parked on flat, snowy ground.',f:[F('g','down'),F('N','up')],why:'Gravity down, normal force up. Nothing pushes a parked sleigh sideways on flat ground, so no friction is needed.'},
  {v:2,obj:'Present',scene:'floor',motion:'right',text:'An elf pushes a present to the right and it slides across the floor.',f:[F('g','down'),F('N','up'),F('a','right'),F('k','left')],why:'Gravity down, normal up, the elf’s push to the right, and kinetic friction to the left because the present is sliding.'},
  {v:2,obj:'Sled',scene:'floor',motion:'left',text:'An elf pushes a sled to the left and it slides across the snow.',f:[F('g','down'),F('N','up'),F('a','left'),F('k','right')],why:'Gravity down, normal up, the push to the left, and kinetic friction to the right, against the sliding.'},
+ {v:2,obj:'Reindeer',scene:'floor',text:'A reindeer stands still on a frozen pond.',f:[F('g','down'),F('N','up')],why:'Gravity pulls the reindeer down and the ice pushes up with a normal force. It isn’t sliding or being pushed sideways, so there’s no friction.'},
  {v:2,obj:'Present',scene:'ceiling',text:'An elf holds a present still in the air by its ribbon.',f:[F('g','down'),F('T','up')],why:'The ribbon pulls up with tension and gravity pulls down. Nothing is under the present, so there’s no normal force.'},
  {v:3,obj:'Chest',scene:'floor',text:'You push a heavy toy chest to the right, but it doesn’t move.',f:[F('g','down'),F('N','up'),F('a','right'),F('s','left')],why:'Gravity down, normal up, your push to the right, and static friction to the left. It’s static because the chest isn’t sliding.'},
  {v:3,obj:'Present',scene:'floor',text:'You push a big present to the left, but it doesn’t budge.',f:[F('g','down'),F('N','up'),F('a','left'),F('s','right')],why:'Gravity down, normal up, your push to the left, and static friction to the right, holding it in place.'},
@@ -402,6 +406,7 @@ const SCN=[
  {v:4,obj:'Present',scene:'floor',motion:'right',text:'You shove a present to the right and let go. It keeps sliding right and slows down.',f:[F('g','down'),F('N','up'),F('k','left')],why:'Once you let go there is no applied force. Only gravity, the normal force, and kinetic friction (left, against the motion) act. Friction is why it slows down.'},
  {v:4,obj:'Snowball',scene:'none',text:'A snowball flies through the air after you throw it. Ignore air resistance.',f:[F('g','down')],why:'Once it leaves your hand nothing is pushing it. Only gravity acts. There’s no normal force because nothing touches it.'},
  {v:4,obj:'Ornament',scene:'none',text:'You toss an ornament straight up. It’s still on its way up. Ignore air resistance.',f:[F('g','down')],why:'Even on the way up, only gravity acts. The “upward force” from your hand ended when the ornament left it. That’s why it slows down.'},
+ {v:4,obj:'Present',scene:'none',text:'A present falls out of Santa’s sleigh. Ignore air resistance.',f:[F('g','down')],why:'Nothing touches a falling present, so there’s no normal force, tension or friction. Only gravity acts.'},
  {v:4,obj:'Puck',scene:'floor',motion:'right',text:'A hockey puck glides to the right across a frozen pond with no friction.',f:[F('g','down'),F('N','up')],why:'With no friction, only gravity and the normal force from the ice act. No force is needed to keep it gliding.'},
  {v:4,obj:'Snowball',scene:'floor',motion:'left',text:'A snowball slides to the left across perfectly slick ice (no friction).',f:[F('g','down'),F('N','up')],why:'No friction and no push, so only gravity and the normal force act. It keeps sliding at a constant speed.'},
  {v:4,obj:'Sled',scene:'floor',motion:'left',text:'A sled was pulled to the left, then the rope came off. The sled keeps sliding left across the snow and slows down.',f:[F('g','down'),F('N','up'),F('k','right')],why:'No rope means no tension. Gravity, normal force, and kinetic friction to the right (against the sliding) are left.'},
@@ -514,7 +519,10 @@ const FR={
  ()=>{const S=ri(70,130,10),K=S-ri(15,35,5);
   return mc(`A sack of toys has a maximum static friction of ${S} N and a kinetic friction of ${K} N. It’s already sliding, and you keep pushing with exactly ${K} N. What happens?`,'It keeps sliding at a constant speed',['It speeds up','It stops instantly','It slows down and stops'],`Once it’s sliding, friction is ${K} N. Your ${K} N push balances it, so net force = 0 N and the speed stays the same.`);},
  ()=>{const S=ri(50,110,10),K=S-ri(10,25,5),P=ri(K+5,S-5,5);
-  return mc(`A sled has a maximum static friction of ${S} N and a kinetic friction of ${K} N. It starts at rest and you push with ${P} N. What happens?`,'It stays at rest',['It starts to slide','It slides at a constant speed','It speeds up'],`To start it moving you have to beat ${S} N. Your ${P} N push is bigger than the kinetic friction but smaller than the maximum static friction, so it never gets started.`);}
+  return mc(`A sled has a maximum static friction of ${S} N and a kinetic friction of ${K} N. It starts at rest and you push with ${P} N. What happens?`,'It stays at rest',['It starts to slide','It slides at a constant speed','It speeds up'],`To start it moving you have to beat ${S} N. Your ${P} N push is bigger than the kinetic friction but smaller than the maximum static friction, so it never gets started.`);},
+ ()=>{const S=ri(60,120,10),K=S-ri(10,30,5);return mc(`A sled at rest has a maximum static friction of ${S} N and a kinetic friction of ${K} N. You push a little harder every second. When does the sled first start to slide?`,`When your push goes past ${S} N`,[`When your push goes past ${K} N`,'As soon as you push at all',`When your push reaches ${S+K} N`],`Static friction holds the sled until your push beats its maximum, ${S} N. Kinetic friction (${K} N) only matters once it’s already sliding.`);},
+ ()=>mc('A toy chest is already sliding across the floor. You push it twice as hard. What happens to the kinetic friction on it?','It stays the same',['It doubles','It drops to zero','It turns into static friction'],'Kinetic friction depends on the two surfaces and how hard they press together, not on how hard you push sideways. Your bigger push just makes the net force bigger.'),
+ ()=>mc('You pile more presents onto a sled, so it presses harder on the snow. What happens to the friction between the sled and the snow?','It increases',['It decreases','It stays the same','It disappears'],'A heavier sled presses harder on the snow, so the normal force is bigger. More normal force means more friction.')
 ],
 400:[
  ()=>{const P=ri(20,90,5);return num(`An elf pushes a sled to the right with ${P} N, and it slides across the snow at a constant speed. How big is the kinetic friction force on the sled?`,P,null,`Constant speed means the forces are balanced (net force = 0 N). Friction must cancel the push exactly: ${P} N, pointing left.`);},
@@ -547,7 +555,11 @@ const NET={
  ()=>{const X=ri(20,80,5);
   return num(`Two elves push a present from opposite sides, each with ${X} N. What is the net force on the present?`,0,'none',`${X} N right and ${X} N left cancel out. The forces are balanced, so the net force is 0 N.`,{dirs:['left','right']});},
  ()=>{const a=ri(5,30,5),b=ri(5,30,5);
-  return num(`Two forces act on a sack of toys: ${a} N to the left and ${b} N to the left. What is the net force?`,a+b,'left',`Same direction, so add: ${a} + ${b} = ${a+b} N to the left.`,{dirs:['left','right']});}
+  return num(`Two forces act on a sack of toys: ${a} N to the left and ${b} N to the left. What is the net force?`,a+b,'left',`Same direction, so add: ${a} + ${b} = ${a+b} N to the left.`,{dirs:['left','right']});},
+ ()=>{const W=ri(20,90,10);return num(`A ${W} N present sits on a table. Gravity pulls it down with ${W} N and the table pushes up with ${W} N. What is the net force?`,0,'none',`${W} N up and ${W} N down cancel. The forces are balanced, so the net force is 0 N.`,{dirs:['up','down']});},
+ ()=>{const a=ri(10,60,5),d=pick(HD);return num(`An elf gives a snowball a ${a} N push to the ${d} on perfectly slick ice. No other sideways forces act on it. What is the net force?`,a,d,`The push is the only sideways force, and gravity and the normal force cancel. Net = ${a} N to the ${d}.`,{dirs:['left','right']});},
+ ()=>mc('Two forces push on a sled in the SAME direction. How do you find the net force?','Add them',['Subtract the smaller from the bigger','Multiply them','Use only the bigger one'],'Forces pointing the same way team up, so you add them.'),
+ ()=>mc('Two forces push on a sled in OPPOSITE directions. How do you find the net force?','Subtract the smaller from the bigger',['Add them','Multiply them','Use only the smaller one'],'Opposite forces work against each other, so you subtract. The net force points toward the bigger one.')
 ],
 200:[
  ()=>{const L=ri(60,200,5);let R=ri(60,200,5);if(R===L)R+=15;const n=Math.abs(L-R),d=L>R?'left':'right';
@@ -557,7 +569,10 @@ const NET={
  ()=>{const W=ri(50,150,10),T=W+pick([-1,1])*ri(10,40,5),n=Math.abs(T-W),d=T>W?'up':'down';
   return num(`A crane pulls up on a sack of toys with ${T} N. Gravity pulls down on it with ${W} N. What is the net force?`,n,d,`${Math.max(T,W)} − ${Math.min(T,W)} = ${n} N, toward the bigger force (${d}).`,{dirs:['up','down']});},
  ()=>{const a=ri(30,90,5);let b=ri(30,90,5);if(a===b)b+=10;const n=Math.abs(a-b),d=a>b?'right':'left';
-  return num(`Santa pushes a present to the right with ${a} N, and an elf pushes it to the left with ${b} N. What is the net force?`,n,d,`Subtract: ${Math.max(a,b)} − ${Math.min(a,b)} = ${n} N ${d}.`,{dirs:['left','right']});}
+  return num(`Santa pushes a present to the right with ${a} N, and an elf pushes it to the left with ${b} N. What is the net force?`,n,d,`Subtract: ${Math.max(a,b)} − ${Math.min(a,b)} = ${n} N ${d}.`,{dirs:['left','right']});},
+ ()=>{const R=ri(60,160,5),A=ri(10,R-20,5);return num(`Santa’s reindeer pull the sleigh forward (right) with ${R} N. Air pushes back on it with ${A} N. What is the net force?`,R-A,'right',`Opposite directions subtract: ${R} − ${A} = ${R-A} N, toward the bigger force (right).`,{dirs:['left','right']});},
+ ()=>{const W=ri(40,120,10),a=ri(20,90,5);let b=ri(20,90,5);if(a===b)b+=10;const ad=pick(HD),n=Math.abs(a-b),d=a>b?ad:OPP[ad];return num('What is the net force on this sled?',n,d,`Up and down cancel (${W} N each). Sideways: ${a} N ${ad} vs ${b} N ${OPP[ad]}. Net = ${Math.max(a,b)} − ${Math.min(a,b)} = ${n} N ${d}.`,{fig:fbdSVG(horizFBD(W,ad,a,b))});},
+ ()=>{const X=ri(80,200,10);return num(`In a tug-of-war, both teams pull with ${X} N and the rope doesn’t move. What is the net force on the rope?`,0,'none',`${X} N left and ${X} N right cancel, so the net force is 0 N. That’s why the rope stays put.`,{dirs:['left','right']});}
 ],
 300:[
  ()=>{const W=ri(40,150,10),ad=pick(HD),a=ri(30,120,5),bal=Math.random()<.2;let c=bal?a:ri(10,a+40,5);if(!bal&&c===a)c+=10;
@@ -566,7 +581,10 @@ const NET={
  ()=>{const W=ri(30,90,10),t=Math.random()<.2?W:diff(W),h=ri(15,50,5),n=Math.abs(t-W),d=n===0?'none':(t>W?'up':'down');
   return num('What is the net force on this ornament?',n,d,`Left/right: ${h} N each way, they cancel. Up/down: ${t} N up vs ${W} N down. ${n===0?'Balanced, so the net force is 0 N.':`Net = ${n} N ${d}.`}`,{fig:fbdSVG([F('g','down',W),F('T','up',t),F('a','right',h),F('a','left',h)])});},
  ()=>{const a=ri(20,60,5),b=ri(20,60,5),c=ri(20,100,5),net=a+b-c,n=Math.abs(net),d=net===0?'none':(net>0?'right':'left');
-  return num(`Two elves push a toy chest to the right with ${a} N and ${b} N. A third elf pushes it to the left with ${c} N. What is the net force?`,n,d,`Right: ${a} + ${b} = ${a+b} N. Left: ${c} N. ${n===0?'Balanced, net = 0 N.':`Net = ${n} N ${d}.`}`,{dirs:['left','right']});}
+  return num(`Two elves push a toy chest to the right with ${a} N and ${b} N. A third elf pushes it to the left with ${c} N. What is the net force?`,n,d,`Right: ${a} + ${b} = ${a+b} N. Left: ${c} N. ${n===0?'Balanced, net = 0 N.':`Net = ${n} N ${d}.`}`,{dirs:['left','right']});},
+ ()=>{const W=ri(30,100,10),t=Math.random()<.2?W:diff(W),n=Math.abs(t-W),d=n===0?'none':(t>W?'up':'down');return num('A rope holds this sack of toys. What is the net force on it?',n,d,`Tension ${t} N up vs gravity ${W} N down. ${n===0?'Equal, so the net force is 0 N.':`Net = ${Math.max(t,W)} − ${Math.min(t,W)} = ${n} N ${d}.`}`,{fig:fbdSVG([F('g','down',W),F('T','up',t)])});},
+ ()=>{const X=ri(20,40,5),f=ri(10,60,5),n=4*X-f;return num(`Four reindeer each pull a sleigh to the right with ${X} N. Friction pushes back on the sleigh with ${f} N. What is the net force?`,n,'right',`Right: 4 × ${X} = ${4*X} N. Left: ${f} N. Net = ${4*X} − ${f} = ${n} N to the right.`,{dirs:['left','right']});},
+ ()=>{const n=ri(2,8)*10,b=ri(1,5)*10,a=n+b;return mc(`The net force on a sled is ${n} N to the right. Which pair of forces could cause that?`,`${a} N right and ${b} N left`,[`${a} N right and ${b} N right`,`${b} N right and ${a} N left`,`${n} N right and ${n} N left`],`${a} − ${b} = ${n} N, pointing toward the bigger force (right). The others give ${a+b} N right, ${n} N left, and 0 N.`);}
 ],
 400:[
  ()=>{const W=ri(50,150,10),ad=pick(HD),b=ri(10,60,5),c=ri(10,50,5),bal=Math.random()<.2,a=bal?b+c:ri(40,150,5);
@@ -575,7 +593,10 @@ const NET={
  ()=>{const W=ri(60,150,10),ad=pick(HD),a=ri(20,70,5),t=ri(20,70,5),c=ri(10,60,5),net=a+t-c,n=Math.abs(net),d=net===0?'none':(net>0?ad:OPP[ad]);
   return num('What is the net force on this sled?',n,d,`Up/down cancel. Toward the ${ad}: ${a} + ${t} = ${a+t} N. Toward the ${OPP[ad]}: ${c} N. ${n===0?'Balanced, net = 0 N.':`Net = ${n} N ${d}.`}`,{fig:fbdSVG([F('g','down',W),F('N','up',W),F('a',ad,a),F('T',ad,t),F('k',OPP[ad],c)])});},
  ()=>{const W=ri(30,80,10)*10,R=ri(80,200,10),f=ri(20,R-20,10);
-  return num(`Four forces act on a sleigh: the reindeer pull ${R} N to the right, friction is ${f} N to the left, gravity is ${W} N down, and the normal force is ${W} N up. What is the net force?`,R-f,'right',`Gravity and normal force cancel (${W} N each). Left/right: ${R} − ${f} = ${R-f} N to the right.`);}
+  return num(`Four forces act on a sleigh: the reindeer pull ${R} N to the right, friction is ${f} N to the left, gravity is ${W} N down, and the normal force is ${W} N up. What is the net force?`,R-f,'right',`Gravity and normal force cancel (${W} N each). Left/right: ${R} − ${f} = ${R-f} N to the right.`);},
+ ()=>{const W=ri(60,150,10),ad=pick(HD),t=ri(60,140,5),b=ri(10,40,5),c=ri(10,40,5),net=t-b-c,n=Math.abs(net),d=net===0?'none':(net>0?ad:OPP[ad]);return num('What is the net force on this sleigh?',n,d,`Up/down cancel (${W} N each). Toward the ${ad}: ${t} N. Toward the ${OPP[ad]}: ${b} + ${c} = ${b+c} N. ${n===0?'Balanced, net = 0 N.':`Net = ${n} N ${d}.`}`,{fig:fbdSVG([F('g','down',W),F('N','up',W),F('T',ad,t),F('a',OPP[ad],b),F('k',OPP[ad],c)])});},
+ ()=>{const X=ri(30,50,5),Y=ri(10,25,5),f=ri(10,30,5),n=3*X-2*Y-f;return num(`Three elves push a toy chest to the right with ${X} N each. Two elves push it to the left with ${Y} N each. The chest slides right, and kinetic friction on it is ${f} N. What is the net force?`,n,'right',`Right: 3 × ${X} = ${3*X} N. Left: 2 × ${Y} + ${f} = ${2*Y+f} N (friction points against the sliding). Net = ${n} N to the right.`,{dirs:['left','right']});},
+ ()=>{const W=ri(80,160,10),T=ri(Math.round(W*.1)*5,W-10,5),P=ri(W-T+5,W-T+50,5),n=T+P-W;return num(`A rope pulls up on a ${W} N sack of toys with ${T} N while an elf lifts from below with ${P} N. The sack rises. What is the net force on it?`,n,'up',`Up: ${T} + ${P} = ${T+P} N. Down: ${W} N. Net = ${T+P} − ${W} = ${n} N up.`,{dirs:['up','down']});}
 ],
 500:[
  ()=>{const big=Math.random()<.5,m=big?ri(400,900,50):ri(50,200,10),W=m*G();const T=Math.round(W+pick([-1,1])*(big?ri(100,400,50):ri(30,150,10)));
@@ -588,7 +609,8 @@ const NET={
  ()=>{const T=ri(60,140,5),K=ri(10,T-20,5),A=T-K;
   return num(`Reindeer pull a sleigh to the right with ${T} N while it slides. Kinetic friction is ${K} N. An elf wants the net force to be exactly 0 N. How hard must the elf push, and which way?`,A,'left',`Right: ${T} N. Left so far: ${K} N. To balance, the elf adds ${T} − ${K} = ${A} N to the left.`,{dirs:['left','right']});},
  ()=>{const L=ri(80,180,5),X=ri(10,50,5);
-  return num(`In a tug-of-war, the net force on the rope is ${X} N to the right. The left team pulls with ${L} N. How hard is the right team pulling?`,L+X,null,`Right − left = net, so right = ${L} + ${X} = ${L+X} N.`);}
+  return num(`In a tug-of-war, the net force on the rope is ${X} N to the right. The left team pulls with ${L} N. How hard is the right team pulling?`,L+X,null,`Right − left = net, so right = ${L} + ${X} = ${L+X} N.`);},
+ ()=>{const A=ri(10,40,5),f=ri(10,40,5),T=A+f;return num(`A reindeer pulls a sled to the right while an elf pulls back on it to the left with ${A} N. The sled slides right at a constant speed, and kinetic friction on it is ${f} N. How hard is the reindeer pulling?`,T,null,`Constant speed means net force = 0 N. Left: ${A} + ${f} = ${T} N, so the reindeer must pull ${T} N to the right.`);}
 ]};
 
 /* ---------- Diagram Detective ---------- */
@@ -603,7 +625,10 @@ const DD={
  ()=>{const s=pick(SCN),n=s.f.length,start=Math.max(1,Math.min(n-1,2)),opts=[start,start+1,start+2,start+3].map(String);
   return fixedMC('How many forces act on this object?',opts,opts.indexOf(String(n)),`Count the arrows: ${s.f.map(x=>FK[x.k].name.toLowerCase()).join(', ')}. That’s ${n}.`,{fig:fbdSVG(s.f.map(x=>F(x.k,x.d)))});},
  ()=>{const W=ri(20,90,10);const up=Math.random()<.5;const forces=up?[F('g','down',W),F('N','up',W)]:[F('g','down',W),F('T','up',W)];
-  return mc('Which force is pushing or pulling UP on this object?',up?'Normal force':'Tension',[up?'Tension':'Normal force','Gravity','Kinetic friction'],`The arrow pointing up is labeled F${up?'N, the normal force':'T, tension'}.`,{fig:fbdSVG(forces)});}
+  return mc('Which force is pushing or pulling UP on this object?',up?'Normal force':'Tension',[up?'Tension':'Normal force','Gravity','Kinetic friction'],`The arrow pointing up is labeled F${up?'N, the normal force':'T, tension'}.`,{fig:fbdSVG(forces)});},
+ ()=>{const W=ri(20,90,10),forces=Math.random()<.5?[F('g','down',W),F('N','up',W)]:[F('g','down',W),F('T','up',W)];return mc('Which force is pulling DOWN on this object?','Gravity',['Normal force','Tension','Applied force'],'The arrow pointing down is labeled Fg. That’s gravity, which always pulls toward Earth.',{fig:fbdSVG(forces)});},
+ ()=>{const W=ri(40,120,10),a=ri(20,80,5);let k=diff(a);if(Math.random()<.25)k=a;const ans=a>k?'Applied force':a<k?'Kinetic friction':'They’re the same size';return mc('On this diagram, which is bigger: the applied force or the kinetic friction?',ans,['Applied force','Kinetic friction','They’re the same size'].filter(x=>x!==ans),`Read the labels: applied force ${a} N, kinetic friction ${k} N. ${a===k?'They match.':ans+' is bigger.'}`,{fig:fbdSVG([F('g','down',W),F('N','up',W),F('a','right',a),F('k','left',k)])});},
+ ()=>mc('Only one force acts on this snowball flying through the air. Which force is it?','Gravity',['Normal force','Applied force','Tension'],'The only arrow is Fg, gravity. Once the snowball leaves your hand, nothing is pushing it.',{fig:fbdSVG([F('g','down',ri(2,10,1))])})
 ],
 200:[
  ()=>{const which=pick(['h','h','v','none']);let forces,dir,why;
@@ -614,7 +639,11 @@ const DD={
  ()=>{const W=ri(40,120,10),A=ri(20,80,5);let K=diff(A);const vert=Math.random()<.5;let forces,ans;
   if(vert){const t=diff(W);forces=[F('g','down',W),F('T','up',t),F('a','right',A),F('k','left',A)];ans='Applied force and kinetic friction';}
   else{forces=[F('g','down',W),F('N','up',W),F('a','right',A),F('k','left',K)];ans='Gravity and normal force';}
-  return mc('Which two forces on this diagram cancel each other out?',ans,['Gravity and normal force','Applied force and kinetic friction','Gravity and applied force','Tension and kinetic friction'].filter(x=>x!==ans).slice(0,3),`Look for two arrows that are the same size and point in opposite directions. Here that’s ${ans.toLowerCase()}.`,{fig:fbdSVG(forces)});}
+  return mc('Which two forces on this diagram cancel each other out?',ans,['Gravity and normal force','Applied force and kinetic friction','Gravity and applied force','Tension and kinetic friction'].filter(x=>x!==ans).slice(0,3),`Look for two arrows that are the same size and point in opposite directions. Here that’s ${ans.toLowerCase()}.`,{fig:fbdSVG(forces)});},
+ ()=>{const W=ri(40,120,10),a=ri(30,100,5);let b=diff(a);if(b===a)b+=10;const n=Math.abs(a-b),ad=pick(HD);return mc('What is the size of the net force on this object?',`${n} N`,numOpts(n,[a+b,a,b]).map(x=>`${x} N`),`Up and down cancel. Sideways: ${Math.max(a,b)} − ${Math.min(a,b)} = ${n} N.`,{fig:fbdSVG([F('g','down',W),F('N','up',W),F('a',ad,a),F('k',OPP[ad],b)])});},
+ ()=>{const W=ri(2,12,2);return mc('This ornament hangs at rest. How big is the tension (?)',`${W} N`,numOpts(W,[W*2,W/2,W+10]).map(x=>`${x} N`),`At rest means balanced. Tension up must equal gravity down: ${W} N.`,{fig:fbdSVG([F('g','down',W),F('T','up',W,'?')])});},
+ ()=>{const md=pick(HD),W=ri(40,120,10),a=ri(20,80,5);return fixedMC(`This box is sliding to the ${md}. The diagram is missing kinetic friction. Which way should the friction arrow point?`,['Left','Right','Up','Down'],md==='right'?0:1,`Friction points against the sliding. The box slides ${md}, so friction points ${OPP[md]}.`,{fig:fbdSVG([F('g','down',W),F('N','up',W),F('a',md,a)]),motion:md});},
+ ()=>{const W=ri(40,120,10),a=ri(20,80,5),ad=pick(HD);return mc(`You push this heavy box to the ${ad}, but it doesn’t move. One force is missing from the diagram. What is it?`,`Static friction to the ${OPP[ad]}`,[`Static friction to the ${ad}`,`Kinetic friction to the ${OPP[ad]}`,'Nothing is missing'],`The box isn’t moving, so the forces must balance. Static friction (not kinetic, since it isn’t sliding) pushes ${OPP[ad]} against your ${a} N push.`,{fig:fbdSVG([F('g','down',W),F('N','up',W),F('a',ad,a)])});}
 ],
 300:[
  ()=>{const s=pick(SCN.filter(x=>x.v<=3));const correct=s.f.map(x=>({k:x.k,d:x.d}));
@@ -630,7 +659,14 @@ const DD={
   return {type:'pics',prompt:`${s.text} Which free body diagram is correct?`,opts:all.map(a=>fbdSVG(a.map(x=>F(x.k,x.d)),{mini:true})),ans:all.indexOf(correct),why:s.why};},
  ()=>{const s=pick(SCN.filter(x=>x.v>=2&&x.v<=4&&x.f.length>=2));const mi=ri(0,s.f.length-1),miss=s.f[mi],shown=s.f.filter((_,j)=>j!==mi);
   const name=FK[miss.k].name,others=FORDER.map(k=>FK[k].name).filter(n=>n!==name),wrong=[...shuffle(others.filter(n=>!shown.some(x=>FK[x.k].name===n))),...shuffle(others.filter(n=>shown.some(x=>FK[x.k].name===n)))].slice(0,3);
-  return mc(`${s.text} This diagram is missing one force. Which one?`,name,wrong,s.why,{fig:fbdSVG(shown.map(x=>F(x.k,x.d)),{scene:s.scene,obj:s.obj})});}
+  return mc(`${s.text} This diagram is missing one force. Which one?`,name,wrong,s.why,{fig:fbdSVG(shown.map(x=>F(x.k,x.d)),{scene:s.scene,obj:s.obj})});},
+ ()=>{const s=pick(SCN.filter(x=>x.v<=3));const has=k=>s.f.some(x=>x.k===k),fr=has('s')||has('k');
+  const cands=[];if(!has('a'))cands.push({k:'a',d:s.motion||pick(HD)});if(!has('T'))cands.push({k:'T',d:'up'});if(!has('N'))cands.push({k:'N',d:'up'});if(!fr)cands.push({k:'k',d:s.motion?OPP[s.motion]:pick(HD)});
+  const ex=pick(cands),shown=[...s.f.map(x=>({k:x.k,d:x.d})),ex],names=[...new Set(s.f.map(x=>FK[x.k].name))];
+  return mc(`${s.text} This diagram has one force that doesn’t belong. Which one?`,FK[ex.k].name,shuffle(names).slice(0,3),`The ${FK[ex.k].name.toLowerCase()} arrow doesn’t belong. ${s.why}`,{fig:fbdSVG(shown.map(x=>F(x.k,x.d)),{scene:s.scene,obj:s.obj})});},
+ ()=>{const W=ri(50,130,10),ad=pick(HD),a=ri(20,60,5),t=ri(20,60,5),bal=Math.random()<.2;let k=bal?a+t:ri(10,a+t+30,5);if(!bal&&k===a+t)k+=10;const net=a+t-k,dir=net===0?'none':(net>0?ad:OPP[ad]);
+  return fixedMC('Which way does the net force on this object point?',['Left','Right','Up','Down','Nowhere. The forces are balanced.'],{left:0,right:1,up:2,down:3,none:4}[dir],`Up and down cancel. Toward the ${ad}: ${a} + ${t} = ${a+t} N. Toward the ${OPP[ad]}: ${k} N. ${net===0?'Balanced.':`The net force points ${dir}.`}`,{fig:fbdSVG([F('g','down',W),F('N','up',W),F('a',ad,a),F('T',ad,t),F('k',OPP[ad],k)])});},
+ ()=>{const W=ri(50,130,10),t=ri(10,40,5),k=ri(10,40,5),a=ri(t+k+5,t+k+60,5),n=a-t-k;return mc('What is the size of the net force on this object?',`${n} N`,numOpts(n,[a+t+k,a-t,a-k,a+t-k]).map(x=>`${x} N`),`Up and down cancel. Right: ${a} N. Left: ${t} + ${k} = ${t+k} N. Net = ${a} − ${t+k} = ${n} N.`,{fig:fbdSVG([F('g','down',W),F('N','up',W),F('a','right',a),F('T','left',t),F('k','left',k)])});}
 ],
 400:[
  ()=>{const md=pick(HD),W=ri(40,120,10),b=ri(15,50,5),mode=pick(['up','down','const','coast']);
@@ -645,7 +681,11 @@ const DD={
   if(kind==='v'){const W=ri(20,80,10),t=diff(W);forces=[F('g','down',W),F('T','up',t)];ans=t>W?2:3;why=`Tension ${t} N up vs gravity ${W} N down. The net force points ${t>W?'up':'down'}, so it starts moving ${t>W?'up':'down'}.`;}
   else{const W=ri(40,100,10),a=ri(20,80,5),t=kind==='bal'?a:diff(a);forces=[F('g','down',W),F('N','up',W),F('a','right',a),F('T','left',t)];
    ans=a===t?4:(a>t?1:0);why=a===t?'Every force is balanced, so the net force is 0 N. An object at rest stays at rest.':`Up/down cancel. ${a} N right vs ${t} N left, so it starts moving ${a>t?'right':'left'}.`;}
-  return fixedMC('This object starts at rest on slick ice (no friction). What happens next?',['It starts moving left','It starts moving right','It starts moving up','It starts moving down','It stays at rest'],ans,why,{fig:fbdSVG(forces)});}
+  return fixedMC('This object starts at rest on slick ice (no friction). What happens next?',['It starts moving left','It starts moving right','It starts moving up','It starts moving down','It stays at rest'],ans,why,{fig:fbdSVG(forces)});},
+ ()=>{const W=ri(40,120,10),mode=pick(['up','down','const']),t=mode==='const'?W:mode==='up'?W+ri(10,40,5):W-ri(10,Math.min(40,W-10),5);
+  return fixedMC('A rope is lifting this sack of toys, and it’s moving UP. What happens to its motion?',['It speeds up','It slows down','It keeps a constant speed','It stops instantly'],mode==='up'?0:mode==='down'?1:2,mode==='up'?`Tension (${t} N) beats gravity (${W} N), so the net force points up, the same way it’s moving. It speeds up.`:mode==='down'?`Gravity (${W} N) beats tension (${t} N), so the net force points down, against the motion. It slows down.`:`Tension and gravity are both ${W} N. Balanced forces mean a constant speed.`,{fig:fbdSVG([F('g','down',W),F('T','up',t)]),motion:'up'});},
+ ()=>{const W=ri(50,120,10),a=ri(20,80,5),ad=pick(HD);return mc('Which situation could this diagram show?',`A sled sliding to the ${ad} at a constant speed`,[`A sled speeding up to the ${ad}`,`A sled slowing down while sliding to the ${ad}`,'A sled that was just shoved and is starting to move'],`The push and friction are both ${a} N, so the forces are balanced. Balanced forces on a moving object mean a constant speed.`,{fig:fbdSVG([F('g','down',W),F('N','up',W),F('a',ad,a),F('k',OPP[ad],a)])});},
+ ()=>{const md=pick(HD),W=ri(40,100,10),k=ri(10,40,5);return mc(`This puck is sliding to the ${md} and slowing down. If the friction suddenly disappeared, what would happen?`,`It would keep sliding ${md} at a constant speed`,['It would stop right away',`It would speed up to the ${md}`,'It would keep slowing down the same way'],'Without friction, the forces are balanced (gravity and normal force cancel). A moving object with balanced forces keeps moving at a constant velocity.',{fig:fbdSVG([F('g','down',W),F('N','up',W),F('k',OPP[md],k)]),motion:md});}
 ],
 500:[
  ()=>{const v=pick(['rest','lift','const']);let forces,c,cands,why;
@@ -655,7 +695,60 @@ const DD={
   return mc('This object’s net force is 0 N. How big is the missing force (?)',`${c} N`,numOpts(c,cands).map(x=>`${x} N`),why,{fig:fbdSVG(forces)});},
  ()=>{const pool=shuffle(SCN.filter(x=>x.v>=2)),pickd=[];pool.forEach(s=>{if(pickd.length<4&&!pickd.some(p=>fkey(p.f)===fkey(s.f)))pickd.push(s);});
   const s=pickd[0],opts=shuffle(pickd.map(p=>p.text));
-  return {type:'mc',prompt:'Which situation does this free body diagram show?',opts,ans:opts.indexOf(s.text),why:s.why,fig:fbdSVG(s.f.map(x=>F(x.k,x.d)))};}
+  return {type:'mc',prompt:'Which situation does this free body diagram show?',opts,ans:opts.indexOf(s.text),why:s.why,fig:fbdSVG(s.f.map(x=>F(x.k,x.d)))};},
+ ()=>{const W=ri(50,120,10),X=ri(10,40,5),A=ri(X+15,X+80,5),k=A-X;return mc(`The net force on this sled is ${X} N to the right. How big is the friction (?)`,`${k} N`,numOpts(k,[A+X,A,X]).map(x=>`${x} N`),`Net = push − friction, so friction = ${A} − ${X} = ${k} N.`,{fig:fbdSVG([F('g','down',W),F('N','up',W),F('a','right',A),F('k','left',k,'?')])});},
+ ()=>{const W=ri(50,120,10),K=ri(20,60,5),A=K+ri(10,40,5),d=A-K;return mc('Which change would make the forces on this sled balanced?',`Increase the friction by ${d} N`,[`Increase the push by ${d} N`,`Decrease the friction by ${d} N`,'Remove the normal force'],`Right now the push (${A} N) beats friction (${K} N) by ${d} N. Adding ${d} N of friction would balance them.`,{fig:fbdSVG([F('g','down',W),F('N','up',W),F('a','right',A),F('k','left',K)])});},
+ ()=>{const W=ri(30,90,10);let P=ri(10,50,5);if(P*2===W)P+=5;const c=W+P;return mc('You press down on this present while it sits on a table. How big is the normal force (?)',`${c} N`,numOpts(c,[W,P,Math.abs(W-P)]).map(x=>`${x} N`),`Down: gravity ${W} N + your push ${P} N = ${c} N. The present stays put, so the table pushes up with ${c} N.`,{fig:fbdSVG([F('g','down',W),F('a','down',P),F('N','up',c,'?')])});}
+]};
+
+/* ---------- Newton's First Law ---------- */
+const HEAVY=[['a sleigh loaded with presents','an empty sleigh'],['a bowling ball','a snowball the same size'],['a full sack of toys','an empty sack'],['an adult reindeer','a baby reindeer'],['a toy chest full of toys','an empty toy chest']];
+const N1={
+100:[
+ ()=>mc('What is inertia?','An object’s tendency to resist changes in its motion',['A force that pulls objects toward Earth','The force that slows sliding objects down','How fast an object is moving'],'Inertia is how much an object resists a change in what it’s already doing, whether that’s sitting still or moving.'),
+ ()=>mc('Newton’s First Law is often called the Law of…','Inertia',['Gravity','Friction','Acceleration'],'Newton’s First Law describes inertia: objects keep doing what they’re doing unless an unbalanced force acts on them.'),
+ ()=>mc('A present sits under the tree. The forces on it are balanced. What will it do?','Stay at rest',['Slowly start to slide','Start moving faster and faster','Float upward'],'An object at rest stays at rest unless an unbalanced force acts on it.'),
+ ()=>{const [h,l]=pick(HEAVY);return mc(`Which has MORE inertia: ${h} or ${l}?`,cap(h),[cap(l),'They have the same inertia','Neither one has inertia'],`More mass means more inertia. ${cap(h)} has more mass, so it’s harder to start, stop, or turn.`);},
+ ()=>mc('An object’s inertia depends on its…','Mass',['Color','Speed','Temperature'],'More mass means more inertia. Speed doesn’t change how much inertia an object has.'),
+ ()=>mc('What does it take to get a sled at rest moving?','An unbalanced force',['Balanced forces','Nothing. It can start on its own.','Getting rid of its inertia'],'An object at rest stays at rest until an unbalanced force acts on it.'),
+ ()=>mc('Which of these is the HARDEST to start moving?','A 300 kg sleigh',['A 30 kg sled','A 3 kg present','A 0.3 kg ornament'],'The sleigh has the most mass, so it has the most inertia. It resists a change in motion the most.')
+],
+200:[
+ ()=>mc('A hockey puck slides across ice with NO friction and no other sideways forces. What does it do?','Keeps moving at the same speed in a straight line',['Slows down and stops','Speeds up','Curves off to the side'],'An object in motion stays in motion at a constant velocity unless an unbalanced force acts on it. With no friction, nothing changes its motion.'),
+ ()=>mc('Why is it harder to get a sleigh full of presents moving than an empty one?','The full sleigh has more mass, so it has more inertia',['The full sleigh has less inertia','Gravity pushes the full sleigh backward','Only the empty sleigh has inertia'],'More mass means more inertia, and more inertia means it’s harder to change its motion.'),
+ ()=>mc('A car stops suddenly. Why do the passengers lurch forward?','Their bodies have inertia and keep moving forward',['The seats push them forward','Gravity pulls them forward','Friction pushes them forward'],'The car stops, but your body keeps moving forward because of inertia. That’s why we wear seat belts.'),
+ ()=>{const d=pick(HD);return fixedMC(`A sled is at rest. An unbalanced force pushes it to the ${d.toUpperCase()}. Which way does it start to accelerate?`,['Left','Right','Up','Down'],d==='right'?1:0,`An object accelerates in the direction of the net force. The unbalanced force points ${d}, so the sled starts moving ${d}.`);},
+ ()=>mc('An object in motion stays in motion at a constant velocity unless…','An unbalanced force acts on it',['It runs out of force','Balanced forces act on it','It gets too far from Earth'],'That’s Newton’s First Law. Balanced forces don’t change motion. Only an unbalanced force does.'),
+ ()=>mc('Santa’s sleigh suddenly takes off forward. Which way do the loose presents in the back slide, compared to the sleigh?','Backward',['Forward','Straight up','They don’t move at all'],'The presents have inertia, so they tend to stay at rest while the sleigh lurches forward under them. They slide toward the back.'),
+ ()=>mc('A magician yanks a tablecloth out very fast, and the plates on it barely move. Why?','The plates’ inertia keeps them at rest',['The plates have no mass','Gravity suddenly gets stronger','The tablecloth pushes the plates backward'],'The tablecloth only drags on the plates for a split second, and their inertia keeps them where they are.')
+],
+300:[
+ ()=>mc('“Constant velocity” means an object is moving…','At the same speed in the same direction',['Faster and faster','Slower and slower','In a circle'],'Velocity is speed plus direction. Constant velocity means neither one changes.'),
+ ()=>mc('A sleigh glides along at a constant velocity. What is the net force on it?','0 N. The forces are balanced.',['A force in the direction it’s moving','A force opposite its motion','It depends on how fast it’s going'],'Constant velocity means no change in motion, so the net force is 0 N. A moving object doesn’t need a net force to keep moving.'),
+ ()=>mc('A space probe far from any planet or star is coasting with its engines off. What happens to it?','It keeps moving at a constant velocity',['It slows down and stops','It speeds up','It falls down'],'With no forces acting on it, nothing changes its motion. It keeps going in a straight line at the same speed.'),
+ ()=>{const m1=ri(2,9)*10;let m2=ri(2,9)*10;if(m1===m2)m2+=10;const A=m1>m2?'Sled A':'Sled B';return mc(`Sled A has a mass of ${m1} kg and sled B has a mass of ${m2} kg. Which one has more inertia?`,A,[A==='Sled A'?'Sled B':'Sled A','They have the same inertia','Neither. Objects at rest have no inertia.'],`${A} has more mass (${Math.max(m1,m2)} kg), so it has more inertia. Every object has inertia, moving or not.`);},
+ ()=>mc('A present slides across the floor and slows to a stop. What caused the change in its motion?','Friction',['Inertia','It ran out of force','Gravity'],'Friction is an unbalanced force pointing against the motion. Inertia isn’t a force. It’s what keeps the present sliding until friction stops it.'),
+ ()=>mc('Is inertia a force?','No. It’s an object’s resistance to changes in motion.',['Yes. It pushes moving objects forward.','Yes. It pulls objects down.','Only when the object is moving'],'Inertia is a property of matter that depends on mass. It doesn’t push or pull anything.'),
+ ()=>{const d=pick(HD),e=pick(HD);return fixedMC(`A sleigh is gliding to the ${d} on slick ice. An unbalanced force pushes it to the ${e}. Which way does it accelerate?`,['Left','Right','Up','Down'],e==='right'?1:0,`An object accelerates in the direction of the net force: ${e}. ${d===e?'That’s the same way it’s moving, so it speeds up.':'That’s opposite its motion, so it slows down.'}`,{motion:d});}
+],
+400:[
+ ()=>{const W=ri(40,100,10),a=ri(20,80,5),bal=Math.random()<.25;let b=bal?a:diff(a);if(!bal&&b===a)b+=10;const ans=a===b?2:(a>b?1:0);return fixedMC('This box starts at rest on slick ice. Which way does it start to accelerate?',['Left','Right','It stays at rest'],ans,a===b?`${a} N right and ${b} N left are balanced. An object at rest stays at rest.`:`The net force is ${Math.abs(a-b)} N to the ${a>b?'right':'left'}. The box accelerates in the direction of the net force.`,{fig:fbdSVG([F('g','down',W),F('N','up',W),F('a','right',a),F('a','left',b)])});},
+ ()=>{const md=pick(HD),W=ri(50,120,10),t=ri(30,90,5);return mc(`This sleigh is moving to the ${md}. All the forces on it are balanced. What is it doing?`,`Moving ${md} at a constant velocity`,['Slowing down to a stop',`Speeding up to the ${md}`,'It must be at rest'],'Balanced forces don’t mean “not moving.” A moving object with balanced forces keeps moving at a constant velocity.',{fig:fbdSVG([F('g','down',W),F('N','up',W),F('T',md,t),F('k',OPP[md],t)]),motion:md});},
+ ()=>mc('An astronaut in deep space lets go of a wrench that was moving along with her. What happens to the wrench?','It keeps moving in a straight line at a constant speed',['It stops right away','It slowly drifts to a stop','It falls straight down'],'Nothing pushes or pulls the wrench, so its inertia keeps it moving at a constant velocity.'),
+ ()=>{const P=ri(20,60,5);return mc(`An empty sled and a sled loaded with presents both get the same ${P} N push on slick ice. Which one speeds up LESS?`,'The loaded sled',['The empty sled','They speed up the same amount','Neither one moves'],'The loaded sled has more mass, so more inertia. The same push changes its motion less.');},
+ ()=>mc('Nobody is pushing a sled that’s sliding across the snow, and it eventually stops. Why?','Friction is an unbalanced force acting against its motion',['It runs out of inertia','Moving objects naturally stop on their own','Gravity pulls it backward'],'Moving objects don’t stop on their own. Friction acts against the motion and slows the sled down.'),
+ ()=>{const T=ri(40,100,5);return mc(`A reindeer pulls a moving sleigh with ${T} N, and friction on the sleigh is also ${T} N. What happens?`,'It keeps moving at a constant velocity',['It slows down and stops','It speeds up','It stops instantly'],'The forces are balanced, so the net force is 0 N. A moving object with no net force keeps a constant velocity.');},
+ ()=>mc('All four of these are rolling at the same speed. Which is HARDEST to stop?','A 500 kg sleigh',['A 50 kg sled','A 5 kg present','A half-kilogram snowball'],'The sleigh has the most mass, so it has the most inertia and resists a change in motion the most.')
+],
+500:[
+ ()=>mc('You’re riding a sled and it hits a rock and stops suddenly. What happens to you, and why?','You keep moving forward because of your inertia',['You stop with the sled because the forces are balanced','You fly backward because the rock pushes you','You stop because inertia only works on things at rest'],'The rock stops the sled, but nothing stops you right away. Your inertia keeps you moving forward.'),
+ ()=>mc('Santa’s sleigh makes a sharp turn to the LEFT. Which way do the loose presents in the back slide, compared to the sleigh?','To the right (the outside of the turn)',['To the left (the inside of the turn)','Straight up','They don’t move'],'The presents’ inertia keeps them going straight. The sleigh turns left under them, so they end up sliding toward its right side.'),
+ ()=>{const W=ri(50,120,10),a=ri(20,50,5),t=ri(20,50,5),bal=Math.random()<.25;let b=bal?a+t:ri(20,a+t+30,5);if(!bal&&b===a+t)b+=10;const net=a+t-b,ans=net===0?2:(net>0?1:0);
+  return fixedMC('This sled starts at rest on slick ice. Which way does it start to accelerate?',['Left','Right','It stays at rest'],ans,`Right: ${a} + ${t} = ${a+t} N. Left: ${b} N. ${net===0?'Balanced, so it stays at rest.':`The net force is ${Math.abs(net)} N to the ${net>0?'right':'left'}, so it accelerates ${net>0?'right':'left'}.`}`,{fig:fbdSVG([F('g','down',W),F('N','up',W),F('a','right',a),F('T','right',t),F('a','left',b)])});},
+ ()=>mc('A friend says, “A moving object needs a force to keep it moving.” What would Newton say?','Wrong. With no unbalanced force, a moving object keeps moving at a constant velocity.',['Right. Without a push, everything slows down.','Right. Inertia is the force that keeps it moving.','Wrong. Moving objects don’t have inertia.'],'Things only seem to stop on their own because of friction and air resistance. Take those away and a moving object keeps going.'),
+ ()=>{const d=pick(HD);return mc(`A sled is moving to the ${d} at a constant velocity. Then an unbalanced force pushes on it to the ${OPP[d]}. What happens?`,`It slows down, because it accelerates to the ${OPP[d]}`,[`It instantly starts moving ${OPP[d]}`,`It speeds up to the ${d}`,'Nothing changes because of its inertia'],`The sled accelerates in the direction of the net force (${OPP[d]}). That’s against its motion, so it slows down. Its inertia keeps it from reversing instantly.`,{motion:d});},
+ ()=>{const m1=ri(2,6)*10,m2=m1*ri(2,4);return mc(`On slick ice, you want a ${m1} kg sled and a ${m2} kg sled to reach the same speed in the same time. Which one needs the bigger push?`,`The ${m2} kg sled`,[`The ${m1} kg sled`,'They need the same push','Neither needs a push on slick ice'],`The ${m2} kg sled has more mass, so more inertia. It takes a bigger unbalanced force to change its motion the same amount.`);},
+ ()=>mc('Which statement about inertia is true?','A moving sled and a resting sled with the same mass have the same inertia',['Moving objects have more inertia','Objects at rest have no inertia','Inertia increases as speed increases'],'Inertia depends only on mass, not on speed. A sled has the same inertia whether it’s parked or sliding.')
 ]};
 
 /* ---------- Build the FBD ---------- */
@@ -677,7 +770,7 @@ function fbdQ(val){
 }
 function makeQuestion(cat,val){
   if(cat==='fbd')return fbdQ(val);
-  const src={id:ID,fr:FR,net:NET,dd:DD}[cat][val];
+  const src={id:ID,fr:FR,net:NET,dd:DD,n1:N1}[cat][val];
   return src[choose(cat+val+'-',src.length)]();
 }
 
@@ -754,7 +847,7 @@ const BOW='<svg class="bow" viewBox="0 0 60 30" aria-hidden="true"><path d="M30 
 const ov=$('#ov'),card=$('#card');
 function render(){renderBoard();renderSide();$('#endBtn').disabled=S.over||!S.started;}
 function renderBoard(){
-  let h=CATS.map((c,i)=>`<div class="cathead" style="--cat:${c.color};--r:${ROT[i*2]*.6}deg">${c.name}</div>`).join('');
+  let h=CATS.map((c,i)=>`<div class="cathead" style="--cat:${c.color};--r:${ROT[(i*2)%ROT.length]*.6}deg">${c.name}</div>`).join('');
   VALUES.forEach((v,r)=>CATS.forEach((c,ci)=>{
     const t=S.tiles[ci][r],rot=ROT[(ci*3+r*7)%ROT.length];
     if(t.played){const tm=t.by!=null?S.teams[t.by]:null;
@@ -799,7 +892,7 @@ function renderSide(){
   });
   floats.forEach(f=>{const st=document.querySelector('#plot'+f.i+' .stage');if(!st)return;const e=document.createElement('span');e.className='float '+(f.d>0?'up':'dn');e.textContent=(f.d>0?'+':'−')+Math.abs(f.d);st.appendChild(e);setTimeout(()=>e.remove(),1900);});
   floats=[];
-  $('#tally').innerHTML=S.over?'':`<span>${tilesLeft()} of 25 presents left</span><span>3 in a row = a present</span>`;
+  $('#tally').innerHTML=S.over?'':`<span>${tilesLeft()} of ${CATS.length*VALUES.length} presents left</span><span>3 in a row = a present</span>`;
 }
 $('#board').addEventListener('click',e=>{const b=e.target.closest('button.tile');if(!b||S.over)return;openTile(+b.dataset.c,+b.dataset.r);});
 $('#lot').addEventListener('click',e=>{const b=e.target.closest('[data-adj]');if(!b)return;addScore(+b.dataset.adj,+b.dataset.v);save();renderSide();});
@@ -1108,7 +1201,7 @@ $('#soundBtn').onclick=e=>{sound=!sound;e.currentTarget.setAttribute('aria-press
 function boot(data){
   let saved=data&&data.S;
   if(!saved){try{saved=JSON.parse(localStorage.getItem(SAVE));}catch(e){}}
-  if(saved&&saved.teams&&saved.tiles&&saved.tiles.length===5){S=saved;S.used=S.used||{};S.teams.forEach(t=>{t.best=t.best||0;t.gifts=t.gifts||0;});}
+  if(saved&&saved.teams&&saved.tiles&&saved.tiles.length===CATS.length){S=saved;S.used=S.used||{};S.teams.forEach(t=>{t.best=t.best||0;t.gifts=t.gifts||0;});}
   else S=freshState(cfg);
   render();
   if(!S.started||S.over)setupCard();
